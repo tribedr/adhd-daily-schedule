@@ -1,0 +1,7 @@
+services:
+  adhd-daily-schedule:
+    build: .
+    container_name: adhd-daily-schedule
+    restart: unless-stopped
+    ports:
+      - "8085:80"

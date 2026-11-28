@@ -1,0 +1,19 @@
+{
+  "name": "ADHD Daily Living Schedule",
+  "short_name": "Daily Living",
+  "description": "Interactive ADHD hourly daily living schedule with phone alerts and micro-steps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
