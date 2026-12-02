@@ -456,6 +456,19 @@
     }
     .alert-banner-in { animation: slideDown 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 
+    .step-edit-input {
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .step-edit-input:hover {
+      border-color: var(--border);
+    }
+    .step-edit-input:focus {
+      background-color: var(--background);
+      border-color: var(--border);
+    }
+
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -532,6 +545,13 @@
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span>
           <span>Now</span>
+        </button>
+
+        <button id="btn-edit-all" type="button" title="Edit, add, or remove any tasks in your daily schedule"
+          class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+          style="border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>Edit Tasks</span>
         </button>
 
         <button id="btn-shift-late" type="button" title="Running behind? Push remaining tasks forward 15 minutes"
@@ -840,6 +860,37 @@
           <div class="text-sm font-semibold">Low-Spoon / Bare Minimum Day (9:00 AM – 10:00 PM)</div>
           <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gentle pacing: water, meds, 3 easy meals, basic hygiene, fresh air & rest.</div>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit All Tasks Modal -->
+  <div id="edit-all-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden" style="max-width: 42rem;" role="dialog" aria-modal="true" aria-labelledby="edit-all-heading">
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="edit-all-heading" class="text-base font-semibold">Edit What Needs Done</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Rename any task, adjust times, edit steps, or clear & build your own day.</p>
+        </div>
+        <button id="edit-all-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <button id="edit-all-add" type="button" class="btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>Add New Task</span>
+        </button>
+        <button id="edit-all-clear" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
+          Clear All (Start Blank)
+        </button>
+      </div>
+
+      <div id="edit-all-list" class="p-3 sm:p-4 space-y-2 overflow-y-auto flex-1"></div>
+
+      <div class="p-3.5 border-t border-[var(--border)] flex items-center justify-end shrink-0">
+        <button id="edit-all-done" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Done</button>
       </div>
     </div>
   </div>
@@ -1546,6 +1597,10 @@
                   <div class="flex items-center gap-1 shrink-0 text-[var(--muted-foreground)]">
                     ${b.alerts ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Alert enabled"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>' : ''}
                     <span class="text-xs font-mono tabular-nums">${isShort ? formatTime(b.startMin) : formatDuration(b.duration)}</span>
+                    <button type="button" data-edit-block="${b.id}" title="Edit task" aria-label="Edit ${escapeHtml(b.title)}"
+                      class="btn-ghost rounded p-1 cursor-pointer inline-flex items-center justify-center">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    </button>
                   </div>
                 </div>
                 ${!isShort ? `
@@ -1574,23 +1629,30 @@
         const block = getSelectedBlock();
 
         if (!block) {
-          card.innerHTML = `<div class="text-center py-4 space-y-1"><div class="text-sm font-semibold">No task selected</div><p class="text-xs text-[var(--muted-foreground)]">Tap any task on your schedule to see micro-steps or start a timer.</p></div>`;
+          card.innerHTML = `<div class="text-center py-4 space-y-2"><div class="text-sm font-semibold">No tasks scheduled yet</div><p class="text-xs text-[var(--muted-foreground)]">Tap Add or Edit Tasks to put what needs done on your schedule.</p><button type="button" id="insp-empty-add" class="btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer">+ Add First Task</button></div>`;
+          const emptyBtn = document.getElementById('insp-empty-add');
+          if (emptyBtn) emptyBtn.onclick = () => openBlockModal();
           return;
         }
 
         const cat = CATEGORIES[block.category] || CATEGORIES.care;
         const stepsHtml = block.steps.length > 0
           ? `<div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-              <div class="text-xs font-medium text-[var(--muted-foreground)]">Tiny micro-steps (just start with #1):</div>
+              <div class="text-xs font-medium text-[var(--muted-foreground)]">What needs done (tap any step to edit):</div>
               ${block.steps.map(s => `
-                <label class="flex items-start gap-2.5 text-xs sm:text-sm cursor-pointer py-1">
+                <div class="flex items-center gap-2 py-0.5">
                   <input type="checkbox" data-insp-step="${s.id}" data-insp-block="${block.id}" ${s.done ? 'checked' : ''}
-                    class="mt-0.5 accent-[var(--success)] w-4 h-4 rounded cursor-pointer shrink-0" />
-                  <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(s.text)}</span>
-                </label>
+                    class="accent-[var(--success)] w-4 h-4 rounded cursor-pointer shrink-0" />
+                  <input type="text" data-edit-step="${s.id}" data-insp-block="${block.id}" value="${escapeHtml(s.text)}" aria-label="Edit step"
+                    class="step-edit-input flex-1 min-w-0 rounded-lg px-2 py-1 text-xs sm:text-sm ${s.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}" />
+                  <button type="button" data-del-step="${s.id}" data-insp-block="${block.id}" title="Delete step" aria-label="Delete step"
+                    class="btn-ghost rounded p-1 shrink-0 cursor-pointer">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
               `).join('')}
             </div>`
-          : `<p class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">No micro-steps yet — add one tiny starter step below.</p>`;
+          : `<p class="text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">No steps yet — add what needs done below.</p>`;
 
         card.innerHTML = `
           <div class="space-y-3">
@@ -1842,9 +1904,132 @@
 
       function closeBlockModal() { document.getElementById('block-modal').classList.add('hidden'); }
 
+      function buildTimeOptionsHtml(selectedMin) {
+        let html = '';
+        for (let m = DAY_START_MIN; m <= DAY_END_MIN - 15; m += 15) {
+          html += `<option value="${m}" ${m === selectedMin ? 'selected' : ''}>${formatTime(m)}</option>`;
+        }
+        return html;
+      }
+
+      function renderEditAllList() {
+        const list = document.getElementById('edit-all-list');
+        if (!list) return;
+        const sorted = [...state.blocks].sort((a, b) => a.startMin - b.startMin);
+        if (!sorted.length) {
+          list.innerHTML = `<div class="text-center py-6 space-y-2"><div class="text-sm font-semibold">Blank slate!</div><p class="text-xs text-[var(--muted-foreground)]">Tap "+ Add New Task" above to build your own daily schedule from scratch.</p></div>`;
+          return;
+        }
+        list.innerHTML = sorted.map(b => {
+          const cat = CATEGORIES[b.category] || CATEGORIES.care;
+          return `
+            <div class="surface-subtle rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(${cat.colorVar});"></span>
+                <input type="text" data-ea-title="${b.id}" value="${escapeHtml(b.title)}" aria-label="Task name"
+                  class="flex-1 min-w-0 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-medium" />
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <select data-ea-start="${b.id}" aria-label="Start time"
+                  class="rounded-lg px-2 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono">
+                  ${buildTimeOptionsHtml(b.startMin)}
+                </select>
+                <select data-ea-dur="${b.id}" aria-label="Duration"
+                  class="rounded-lg px-2 py-1.5 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono">
+                  ${[15, 30, 45, 60, 75, 90, 120, 135, 150].map(d => `<option value="${d}" ${b.duration === d ? 'selected' : ''}>${formatDuration(d)}</option>`).join('')}
+                </select>
+                <button type="button" data-ea-full="${b.id}" class="btn-outline rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+                  Steps (${b.steps.length})
+                </button>
+                <button type="button" data-ea-del="${b.id}" title="Delete task" aria-label="Delete ${escapeHtml(b.title)}"
+                  class="btn-ghost rounded-lg p-1.5 cursor-pointer" style="color: var(--error);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openEditAllModal() {
+        renderEditAllList();
+        document.getElementById('edit-all-modal').classList.remove('hidden');
+      }
+
+      function closeEditAllModal() {
+        document.getElementById('edit-all-modal').classList.add('hidden');
+      }
+
+      document.getElementById('btn-edit-all').addEventListener('click', openEditAllModal);
+      document.getElementById('edit-all-close').addEventListener('click', closeEditAllModal);
+      document.getElementById('edit-all-done').addEventListener('click', closeEditAllModal);
+      document.getElementById('edit-all-modal').addEventListener('click', e => {
+        if (e.target.id === 'edit-all-modal') closeEditAllModal();
+      });
+      document.getElementById('edit-all-add').addEventListener('click', () => {
+        closeEditAllModal();
+        openBlockModal();
+      });
+      document.getElementById('edit-all-clear').addEventListener('click', () => {
+        if (!state.blocks.length) return;
+        const backup = JSON.parse(JSON.stringify(state.blocks));
+        state.blocks = [];
+        state.selectedBlockId = null;
+        saveState();
+        renderAll();
+        renderEditAllList();
+        showToast('Cleared all tasks.', () => {
+          state.blocks = backup;
+          saveState();
+          renderAll();
+          renderEditAllList();
+        });
+      });
+
+      document.getElementById('edit-all-list').addEventListener('change', e => {
+        if (e.target.dataset.eaTitle) {
+          const b = state.blocks.find(x => x.id === e.target.dataset.eaTitle);
+          const val = e.target.value.trim();
+          if (b && val) { b.title = val; saveState(); renderAll(); }
+        } else if (e.target.dataset.eaStart) {
+          const b = state.blocks.find(x => x.id === e.target.dataset.eaStart);
+          if (b) { b.startMin = parseInt(e.target.value, 10); saveState(); renderAll(); renderEditAllList(); }
+        } else if (e.target.dataset.eaDur) {
+          const b = state.blocks.find(x => x.id === e.target.dataset.eaDur);
+          if (b) { b.duration = parseInt(e.target.value, 10); saveState(); renderAll(); }
+        }
+      });
+
+      document.getElementById('edit-all-list').addEventListener('click', e => {
+        const full = e.target.closest('[data-ea-full]');
+        if (full) {
+          const b = state.blocks.find(x => x.id === full.dataset.eaFull);
+          if (b) { closeEditAllModal(); openBlockModal(b); }
+          return;
+        }
+        const del = e.target.closest('[data-ea-del]');
+        if (del) {
+          const id = del.dataset.eaDel;
+          const idx = state.blocks.findIndex(x => x.id === id);
+          if (idx === -1) return;
+          const removed = state.blocks[idx];
+          state.blocks.splice(idx, 1);
+          if (state.selectedBlockId === id) state.selectedBlockId = null;
+          saveState();
+          renderAll();
+          renderEditAllList();
+          showToast(`Removed "${removed.title}".`, () => {
+            state.blocks.push(removed);
+            saveState();
+            renderAll();
+            renderEditAllList();
+          });
+        }
+      });
+
       let dragState = null;
       document.getElementById('timeline-grid').addEventListener('pointerdown', e => {
-        if (e.target.closest('[data-check-block]')) return;
+        if (e.target.closest('[data-check-block]') || e.target.closest('[data-edit-block]')) return;
         const resizeEl = e.target.closest('[data-resize-block]');
         const blockEl = e.target.closest('[data-block-id]');
         if (!blockEl) return;
@@ -1894,6 +2079,13 @@
 
       document.getElementById('timeline-grid').addEventListener('click', e => {
         if (suppressNextClick) return;
+        const editBtn = e.target.closest('[data-edit-block]');
+        if (editBtn) {
+          e.stopPropagation();
+          const b = state.blocks.find(x => x.id === editBtn.dataset.editBlock);
+          if (b) openBlockModal(b);
+          return;
+        }
         const chk = e.target.closest('[data-check-block]');
         if (chk) { e.stopPropagation(); toggleBlockDone(chk.dataset.checkBlock); return; }
         const blockEl = e.target.closest('[data-block-id]');
@@ -1909,6 +2101,16 @@
       });
 
       document.getElementById('inspector-card').addEventListener('click', e => {
+        const delStep = e.target.closest('[data-del-step]');
+        if (delStep) {
+          const b = state.blocks.find(x => x.id === delStep.dataset.inspBlock);
+          if (b) {
+            b.steps = b.steps.filter(s => s.id !== delStep.dataset.delStep);
+            saveState();
+            renderAll();
+          }
+          return;
+        }
         const btn = e.target.closest('[data-insp-action]');
         if (!btn) return;
         const action = btn.dataset.inspAction;
@@ -1923,6 +2125,18 @@
       });
 
       document.getElementById('inspector-card').addEventListener('change', e => {
+        if (e.target.dataset.editStep) {
+          const b = state.blocks.find(x => x.id === e.target.dataset.inspBlock);
+          if (!b) return;
+          const step = b.steps.find(s => s.id === e.target.dataset.editStep);
+          const val = e.target.value.trim();
+          if (step && val) {
+            step.text = val;
+            saveState();
+            renderTimeline();
+          }
+          return;
+        }
         if (e.target.dataset.inspStep) {
           const b = state.blocks.find(x => x.id === e.target.dataset.inspBlock);
           if (!b) return;
@@ -2156,7 +2370,7 @@
 
       window.addEventListener('resize', renderMobileNavigation);
       window.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeBlockModal(); document.getElementById('presets-modal').classList.add('hidden'); }
+        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); document.getElementById('presets-modal').classList.add('hidden'); }
       });
 
       populateStartSelect();
