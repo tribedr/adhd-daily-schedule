@@ -1,0 +1,16 @@
+node_modules/
+*.zip
+.DS_Store
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+
+# iOS build outputs
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/

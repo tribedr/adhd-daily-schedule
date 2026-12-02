@@ -1,0 +1,10 @@
+{
+  "appId": "com.adhd.dailyliving",
+  "appName": "Daily Living",
+  "webDir": "site",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2563eb"
+    }
+  }
+}

@@ -91,7 +91,7 @@
       background-color: var(--background);
       color: var(--foreground);
       margin: 0;
-      padding: 0;
+      padding: env(safe-area-inset-top) 0 0 0;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
@@ -861,8 +861,13 @@
         joy:   { label: 'Rest, Social & Joy',  colorVar: '--chart-5' }
       };
 
+      const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      const NativeNotif = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+      let nativeNotifPerm = 'prompt';
+      let nativeSyncTimer = null;
+
       let swRegistration = null;
-      if ('serviceWorker' in navigator) {
+      if (!isNativeApp && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').then(reg => {
           swRegistration = reg;
         }).catch(() => {});
@@ -993,6 +998,7 @@
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        queueNativeSync();
       }
 
       function applyTheme() {
@@ -1096,12 +1102,120 @@
         }, undoFn ? 4500 : 2600);
       }
 
+      function queueNativeSync() {
+        if (!NativeNotif || nativeNotifPerm !== 'granted') return;
+        if (nativeSyncTimer) clearTimeout(nativeSyncTimer);
+        nativeSyncTimer = setTimeout(() => { syncNativeScheduleNotifications(); }, 350);
+      }
+
+      async function initNativeNotif() {
+        if (!NativeNotif) return;
+        try {
+          if (typeof NativeNotif.createChannel === 'function') {
+            await NativeNotif.createChannel({
+              id: 'adhd_schedule',
+              name: 'Daily Living Schedule',
+              description: 'Task start reminders, 5-minute heads-ups, and focus timers',
+              importance: 4,
+              visibility: 1,
+              vibration: true
+            });
+          }
+          const perm = await NativeNotif.checkPermissions();
+          nativeNotifPerm = perm && perm.display ? perm.display : 'prompt';
+          renderAlertsPanel();
+          if (nativeNotifPerm === 'granted') {
+            await syncNativeScheduleNotifications();
+          }
+        } catch (e) {}
+      }
+
+      async function syncNativeScheduleNotifications() {
+        if (!NativeNotif || nativeNotifPerm !== 'granted') return;
+        try {
+          const pending = await NativeNotif.getPending();
+          const toCancel = (pending && pending.notifications ? pending.notifications : [])
+            .filter(n => n.id >= 1000 && n.id < 9000)
+            .map(n => ({ id: n.id }));
+          if (toCancel.length > 0) {
+            await NativeNotif.cancel({ notifications: toCancel });
+          }
+
+          const toSchedule = [];
+          let nextId = 1000;
+          state.blocks.forEach(b => {
+            if (!b.alerts) return;
+            if (state.lowBattery && !b.essential) return;
+            const firstStep = b.steps && b.steps[0] ? `First tiny step: ${b.steps[0].text}` : `${formatTime(b.startMin)} – ${formatTime(b.startMin + b.duration)}`;
+
+            if (state.notify.headsUp5 && b.startMin >= 5) {
+              const m = b.startMin - 5;
+              toSchedule.push({
+                id: nextId++,
+                title: `In 5 min: ${b.title}`,
+                body: firstStep,
+                channelId: 'adhd_schedule',
+                schedule: { on: { hour: Math.floor(m / 60), minute: m % 60 }, repeats: true, allowWhileIdle: true }
+              });
+            }
+            if (state.notify.atStart) {
+              const m = b.startMin;
+              toSchedule.push({
+                id: nextId++,
+                title: `Time for: ${b.title}`,
+                body: firstStep,
+                channelId: 'adhd_schedule',
+                schedule: { on: { hour: Math.floor(m / 60), minute: m % 60 }, repeats: true, allowWhileIdle: true }
+              });
+            }
+          });
+
+          if (toSchedule.length > 0) {
+            await NativeNotif.schedule({ notifications: toSchedule });
+          }
+        } catch (e) {}
+      }
+
+      async function scheduleNativeTimerNotif(secondsFromNow) {
+        if (!NativeNotif || nativeNotifPerm !== 'granted' || secondsFromNow <= 0) return;
+        try {
+          await NativeNotif.cancel({ notifications: [{ id: 9999 }] });
+          await NativeNotif.schedule({
+            notifications: [{
+              id: 9999,
+              title: 'Task Timer Finished!',
+              body: 'Nice job! Take a breath or check your next block.',
+              channelId: 'adhd_schedule',
+              schedule: { at: new Date(Date.now() + secondsFromNow * 1000), allowWhileIdle: true }
+            }]
+          });
+        } catch (e) {}
+      }
+
+      async function cancelNativeTimerNotif() {
+        if (!NativeNotif) return;
+        try { await NativeNotif.cancel({ notifications: [{ id: 9999 }] }); } catch (e) {}
+      }
+
       function browserNotifSupport() {
+        if (NativeNotif) return nativeNotifPerm;
         if (typeof Notification === 'undefined') return 'unsupported';
         return Notification.permission;
       }
 
       function showSystemNotification(title, body, tag) {
+        if (NativeNotif && nativeNotifPerm === 'granted') {
+          NativeNotif.schedule({
+            notifications: [{
+              id: Math.floor(9000 + Math.random() * 900),
+              title,
+              body,
+              channelId: 'adhd_schedule',
+              schedule: { at: new Date(Date.now() + 800), allowWhileIdle: true }
+            }]
+          }).catch(() => {});
+          return;
+        }
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
         const opts = { body, tag, icon: './icon.svg', renotify: true };
         if (swRegistration && typeof swRegistration.showNotification === 'function') {
@@ -1529,16 +1643,22 @@
         const enableBtn = document.getElementById('btn-enable-browser-notif');
 
         if (perm === 'granted') {
-          statusEl.textContent = 'Browser alerts enabled + in-app chime active';
+          statusEl.textContent = NativeNotif
+            ? 'Native lock-screen phone notifications active (works when app is closed)'
+            : 'Browser alerts enabled + in-app chime active';
           enableBtn.classList.add('hidden');
         } else if (perm === 'denied') {
-          statusEl.textContent = 'Browser alerts blocked — using in-app banners + .ics export';
+          statusEl.textContent = NativeNotif
+            ? 'Phone notifications disabled in OS Settings — enable them for Daily Living'
+            : 'Browser alerts blocked — using in-app banners + .ics export';
           enableBtn.classList.add('hidden');
         } else if (perm === 'unsupported') {
           statusEl.textContent = 'HTTPS required for browser popups · Use in-app alerts or Export .ics';
           enableBtn.classList.add('hidden');
         } else {
-          statusEl.textContent = 'Tap below to allow live pop-up notifications';
+          statusEl.textContent = NativeNotif
+            ? 'Tap below to enable lock-screen phone notifications'
+            : 'Tap below to allow live pop-up notifications';
           enableBtn.classList.remove('hidden');
         }
 
@@ -1619,6 +1739,7 @@
       function startTimer() {
         if (timer.remaining <= 0) timer.remaining = timer.total;
         timer.running = true;
+        scheduleNativeTimerNotif(timer.remaining);
         if (timer.interval) clearInterval(timer.interval);
         timer.interval = setInterval(() => {
           if (timer.remaining > 0) {
@@ -1629,7 +1750,9 @@
               playChime('timer');
               vibratePhone([200, 100, 200]);
               showToast('Timer done! Take a breath — you did great.');
-              showSystemNotification('Timer Finished!', 'Nice job! Ready for a breather or your next task.', 'timer-done');
+              if (!NativeNotif) {
+                showSystemNotification('Timer Finished!', 'Nice job! Ready for a breather or your next task.', 'timer-done');
+              }
             }
           }
         }, 1000);
@@ -1639,6 +1762,7 @@
       function stopTimer() {
         timer.running = false;
         if (timer.interval) { clearInterval(timer.interval); timer.interval = null; }
+        cancelNativeTimerNotif();
         renderTimer();
       }
 
@@ -1841,6 +1965,23 @@
       });
 
       document.getElementById('btn-enable-browser-notif').addEventListener('click', async () => {
+        if (NativeNotif) {
+          try {
+            const perm = await NativeNotif.requestPermissions();
+            nativeNotifPerm = perm && perm.display ? perm.display : 'denied';
+            renderAlertsPanel();
+            if (nativeNotifPerm === 'granted') {
+              await syncNativeScheduleNotifications();
+              showToast('Native lock-screen phone alerts enabled!');
+              playChime('check');
+            } else {
+              showToast('Notifications not granted — enable in phone Settings anytime.');
+            }
+          } catch (e) {
+            showToast('Could not request notification permission.');
+          }
+          return;
+        }
         if (typeof Notification === 'undefined') { showToast('Use Export .ics for native lock-screen phone notifications.'); return; }
         try {
           const res = await Notification.requestPermission();
@@ -2020,6 +2161,7 @@
 
       populateStartSelect();
       renderAll();
+      initNativeNotif();
       setTimeout(() => scrollToNow(false), 60);
       checkScheduledAlerts();
       setInterval(() => {

@@ -1,0 +1,20 @@
+{
+  "name": "adhd-daily-living-schedule",
+  "version": "1.0.0",
+  "description": "ADHD Daily Living Schedule — Mobile App (Android & iOS), PWA, and Portainer Self-Hosted",
+  "private": true,
+  "scripts": {
+    "cap:sync": "cap sync",
+    "cap:android": "cap open android",
+    "cap:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  }
+}
