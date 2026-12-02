@@ -39,23 +39,27 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Prepare APK asset
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk DailyLiving-Android.apk
+      - name: Prepare APK and itch.io ZIP assets
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk DailyLiving-Android.apk
+          (cd site && zip -r ../adhd-daily-schedule-itch.zip .)
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: DailyLiving-Android-APK
-          path: DailyLiving-Android.apk
+          path: |
+            DailyLiving-Android.apk
+            adhd-daily-schedule-itch.zip
 
-      - name: Publish APK to GitHub Release
+      - name: Publish APK & itch.io ZIP to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view app-latest >/dev/null 2>&1; then
-            gh release upload app-latest DailyLiving-Android.apk --clobber
+            gh release upload app-latest DailyLiving-Android.apk adhd-daily-schedule-itch.zip --clobber
           else
-            gh release create app-latest DailyLiving-Android.apk \
-              --title "Daily Living — Android App (.apk)" \
-              --notes "Download **DailyLiving-Android.apk** on your Android phone and tap it to install. Includes native lock-screen notifications for every scheduled task, 5-minute transition heads-ups, and task timers."
+            gh release create app-latest DailyLiving-Android.apk adhd-daily-schedule-itch.zip \
+              --title "Daily Living — Android App (.apk) & itch.io ZIP" \
+              --notes "Download **DailyLiving-Android.apk** on your Android phone and tap it to install (includes native lock-screen notifications), or upload **adhd-daily-schedule-itch.zip** directly to itch.io."
           fi
