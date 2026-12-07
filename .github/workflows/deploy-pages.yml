@@ -24,6 +24,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Stamp version.json for auto-updater
+        run: |
+          export COMMIT_SHA="${{ github.sha }}"
+          export SHORT_SHA="${COMMIT_SHA:0:7}"
+          export COMMIT_MSG="$(git log -1 --pretty=%s)"
+          export UPDATED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          python3 -c '
+          import json, os
+          data = {
+            "commit": os.environ["COMMIT_SHA"],
+            "shortCommit": os.environ["SHORT_SHA"],
+            "updatedAt": os.environ["UPDATED_AT"],
+            "message": os.environ["COMMIT_MSG"],
+            "baseUrl": "https://tribedr.github.io/adhd-daily-schedule/",
+            "files": ["index.html", "manifest.json", "icon.svg", "sw.js"],
+            "apkUrl": "https://github.com/tribedr/adhd-daily-schedule/releases/download/app-latest/DailyLiving-Android.apk"
+          }
+          with open("site/version.json", "w") as f:
+            json.dump(data, f, indent=2)
+          '
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

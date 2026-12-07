@@ -866,6 +866,16 @@
           <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gentle pacing: water, meds, 3 easy meals, basic hygiene, fresh air & rest.</div>
         </button>
       </div>
+
+      <div class="border-t border-[var(--border)] pt-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold">Auto-Updates from GitHub</div>
+          <div id="updater-status-text" class="text-xs text-[var(--muted-foreground)] truncate">Checking version...</div>
+        </div>
+        <button id="btn-check-update" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">
+          Check Now
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2426,6 +2436,102 @@
         }
       });
 
+      const NativeUpdater = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.GitHubUpdater : null;
+      let loadedWebCommit = null;
+      let lastUpdateCheckMs = 0;
+
+      function setUpdaterStatus(text) {
+        const el = document.getElementById('updater-status-text');
+        if (el) el.textContent = text;
+      }
+
+      async function initUpdaterStatus() {
+        if (NativeUpdater) {
+          try {
+            const st = await NativeUpdater.getStatus();
+            setUpdaterStatus(`Version ${st.shortCommit || 'local'} · Auto-update ON`);
+          } catch (e) {
+            setUpdaterStatus('Auto-update ON');
+          }
+          return;
+        }
+        try {
+          const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const data = await r.json();
+            loadedWebCommit = data.commit || null;
+            setUpdaterStatus(`Version ${data.shortCommit || 'web'} · Auto-update ON`);
+          } else {
+            setUpdaterStatus('Auto-update ON');
+          }
+        } catch (e) {
+          setUpdaterStatus('Offline mode');
+        }
+      }
+
+      async function runAutoUpdateCheck(manual = false) {
+        const now = Date.now();
+        if (!manual && now - lastUpdateCheckMs < 120000) return;
+        lastUpdateCheckMs = now;
+
+        if (NativeUpdater) {
+          if (manual) setUpdaterStatus('Checking GitHub...');
+          try {
+            const res = await NativeUpdater.checkAndApplyUpdate();
+            if (res && res.updated) {
+              setUpdaterStatus(`Updated to ${res.shortCommit || 'latest'}!`);
+              showToast(`Updated to latest version (${res.shortCommit || 'new'}) from GitHub!`);
+            } else if (res && res.status === 'up-to-date') {
+              setUpdaterStatus(`Up to date (${res.shortCommit || 'latest'})`);
+              if (manual) showToast('You already have the latest version!');
+            } else if (res && res.status === 'offline') {
+              setUpdaterStatus('Offline — using saved local app');
+              if (manual) showToast('Offline right now — will auto-update when back online.');
+            } else if (manual) {
+              setUpdaterStatus('Update check failed');
+              showToast('Could not check for updates right now.');
+            }
+          } catch (e) {
+            if (manual) showToast('Could not check for updates right now.');
+          }
+          return;
+        }
+
+        // Web / iPhone PWA auto-update via version.json
+        if (manual) setUpdaterStatus('Checking GitHub...');
+        try {
+          const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) {
+            if (manual) showToast('Could not reach update manifest.');
+            return;
+          }
+          const remote = await r.json();
+          if (loadedWebCommit && remote.commit && remote.commit !== loadedWebCommit) {
+            setUpdaterStatus(`Updating to ${remote.shortCommit || 'latest'}...`);
+            showToast('New update found on GitHub — refreshing...');
+            try {
+              if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map(k => caches.delete(k)));
+              }
+            } catch (e) {}
+            setTimeout(() => window.location.reload(), 650);
+          } else {
+            if (!loadedWebCommit && remote.commit) loadedWebCommit = remote.commit;
+            setUpdaterStatus(`Up to date (${remote.shortCommit || 'web'})`);
+            if (manual) showToast('You already have the latest version!');
+          }
+        } catch (e) {
+          setUpdaterStatus('Offline — using cached app');
+          if (manual) showToast('Offline right now — will auto-update when back online.');
+        }
+      }
+
+      const checkUpdateBtn = document.getElementById('btn-check-update');
+      if (checkUpdateBtn) {
+        checkUpdateBtn.addEventListener('click', () => runAutoUpdateCheck(true));
+      }
+
       const autoResetEl = document.getElementById('opt-auto-reset');
       if (autoResetEl) {
         autoResetEl.checked = state.autoResetDaily !== false;
@@ -2444,6 +2550,7 @@
           renderAlertsPanel();
           checkScheduledAlerts();
           if (didReset) scrollToNow(false);
+          runAutoUpdateCheck(false);
         }
       });
 
@@ -2465,6 +2572,8 @@
         showToast('Good morning! New day — yesterday\'s checkmarks cleared.');
       }
       initNativeNotif();
+      initUpdaterStatus();
+      setTimeout(() => runAutoUpdateCheck(false), 2000);
       setTimeout(() => scrollToNow(false), 60);
       checkScheduledAlerts();
       setInterval(() => {

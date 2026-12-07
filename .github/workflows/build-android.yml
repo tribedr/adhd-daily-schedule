@@ -27,6 +27,27 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Stamp version.json for auto-updater
+        run: |
+          export COMMIT_SHA="${{ github.sha }}"
+          export SHORT_SHA="${COMMIT_SHA:0:7}"
+          export COMMIT_MSG="$(git log -1 --pretty=%s)"
+          export UPDATED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          python3 -c '
+          import json, os
+          data = {
+            "commit": os.environ["COMMIT_SHA"],
+            "shortCommit": os.environ["SHORT_SHA"],
+            "updatedAt": os.environ["UPDATED_AT"],
+            "message": os.environ["COMMIT_MSG"],
+            "baseUrl": "https://tribedr.github.io/adhd-daily-schedule/",
+            "files": ["index.html", "manifest.json", "icon.svg", "sw.js"],
+            "apkUrl": "https://github.com/tribedr/adhd-daily-schedule/releases/download/app-latest/DailyLiving-Android.apk"
+          }
+          with open("site/version.json", "w") as f:
+            json.dump(data, f, indent=2)
+          '
+
       - name: Install dependencies
         run: npm ci
 
@@ -61,5 +82,5 @@ jobs:
           else
             gh release create app-latest DailyLiving-Android.apk adhd-daily-schedule-itch.zip \
               --title "Daily Living — Android App (.apk) & itch.io ZIP" \
-              --notes "Download **DailyLiving-Android.apk** on your Android phone and tap it to install (includes native lock-screen notifications), or upload **adhd-daily-schedule-itch.zip** directly to itch.io."
+              --notes "Download **DailyLiving-Android.apk** on your Android phone and tap it to install (now includes automatic over-the-air updates from GitHub + native lock-screen notifications!), or upload **adhd-daily-schedule-itch.zip** directly to itch.io."
           fi
