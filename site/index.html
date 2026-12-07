@@ -842,9 +842,14 @@
       </div>
 
       <button id="btn-clear-checks" type="button" class="w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-        <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks)</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts for a new morning.</div>
+        <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks Now)</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts immediately.</div>
       </button>
+
+      <label class="flex items-center justify-between gap-2 text-xs px-1 cursor-pointer select-none">
+        <span>Auto-reset checkmarks every new day (midnight)</span>
+        <input id="opt-auto-reset" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+      </label>
 
       <div class="border-t border-[var(--border)] pt-3 space-y-2">
         <div class="text-xs font-medium text-[var(--muted-foreground)]">Switch Daily Living Template</div>
@@ -1009,16 +1014,41 @@
         return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       }
 
+      let autoResetOnLoad = false;
+
       function loadState() {
+        const today = todayKey();
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.blocks)) {
               parsed.notify = Object.assign({ atStart: true, headsUp5: true, sound: true, vibrate: true }, parsed.notify || {});
-              if (!parsed.firedAlerts || parsed.firedDay !== todayKey()) {
-                parsed.firedDay = todayKey();
+              parsed.autoResetDaily = parsed.autoResetDaily !== false;
+              const prevDay = parsed.lastActiveDay || parsed.firedDay;
+              if (prevDay && prevDay !== today) {
+                parsed.firedDay = today;
+                parsed.lastActiveDay = today;
                 parsed.firedAlerts = {};
+                if (parsed.autoResetDaily) {
+                  let hadAnyChecked = false;
+                  parsed.blocks.forEach(b => {
+                    if (b.done) hadAnyChecked = true;
+                    b.done = false;
+                    if (Array.isArray(b.steps)) {
+                      b.steps.forEach(s => {
+                        if (s.done) hadAnyChecked = true;
+                        s.done = false;
+                      });
+                    }
+                  });
+                  parsed.selectedBlockId = null;
+                  if (hadAnyChecked) autoResetOnLoad = true;
+                }
+              } else {
+                parsed.firedDay = parsed.firedDay || today;
+                parsed.lastActiveDay = parsed.lastActiveDay || today;
+                parsed.firedAlerts = parsed.firedAlerts || {};
               }
               return parsed;
             }
@@ -1034,9 +1064,11 @@
           lowBattery: false,
           compact: false,
           theme: 'auto',
+          autoResetDaily: true,
           categoryFilter: 'all',
           notify: { atStart: true, headsUp5: true, sound: true, vibrate: true },
-          firedDay: todayKey(),
+          firedDay: today,
+          lastActiveDay: today,
           firedAlerts: {}
         };
       }
@@ -1294,13 +1326,39 @@
         showSystemNotification(`${isHeadsUp ? 'In 5 min: ' : 'Now: '}${block.title}`, firstStep, `sched-${block.id}-${kind}`);
       }
 
-      function checkScheduledAlerts() {
+      function checkNewDayReset(notifyUser = true) {
         const today = todayKey();
-        if (state.firedDay !== today) {
+        const prevDay = state.lastActiveDay || state.firedDay;
+        if (prevDay !== today) {
           state.firedDay = today;
+          state.lastActiveDay = today;
           state.firedAlerts = {};
+          let hadAnyChecked = false;
+          if (state.autoResetDaily !== false) {
+            state.blocks.forEach(b => {
+              if (b.done) hadAnyChecked = true;
+              b.done = false;
+              if (Array.isArray(b.steps)) {
+                b.steps.forEach(s => {
+                  if (s.done) hadAnyChecked = true;
+                  s.done = false;
+                });
+              }
+            });
+            state.selectedBlockId = null;
+          }
           saveState();
+          renderAll();
+          if (notifyUser && hadAnyChecked) {
+            showToast('New day! Yesterday\'s checkmarks were cleared.');
+          }
+          return true;
         }
+        return false;
+      }
+
+      function checkScheduledAlerts() {
+        checkNewDayReset(true);
         const nm = nowMinutes();
         state.blocks.forEach(b => {
           if (b.done || !b.alerts) return;
@@ -2368,6 +2426,33 @@
         }
       });
 
+      const autoResetEl = document.getElementById('opt-auto-reset');
+      if (autoResetEl) {
+        autoResetEl.checked = state.autoResetDaily !== false;
+        autoResetEl.addEventListener('change', () => {
+          state.autoResetDaily = autoResetEl.checked;
+          saveState();
+          showToast(state.autoResetDaily ? 'Tasks will auto-reset each new day.' : 'Daily auto-reset turned off.');
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const didReset = checkNewDayReset(true);
+          renderHeader();
+          renderTimeline();
+          renderAlertsPanel();
+          checkScheduledAlerts();
+          if (didReset) scrollToNow(false);
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        checkNewDayReset(true);
+        renderHeader();
+        renderTimeline();
+      });
+
       window.addEventListener('resize', renderMobileNavigation);
       window.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); document.getElementById('presets-modal').classList.add('hidden'); }
@@ -2375,10 +2460,15 @@
 
       populateStartSelect();
       renderAll();
+      if (autoResetOnLoad) {
+        saveState();
+        showToast('Good morning! New day — yesterday\'s checkmarks cleared.');
+      }
       initNativeNotif();
       setTimeout(() => scrollToNow(false), 60);
       checkScheduledAlerts();
       setInterval(() => {
+        checkNewDayReset(true);
         renderHeader();
         renderTimeline();
         renderAlertsPanel();
