@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adhd-daily-living-v4';
+const CACHE_NAME = 'adhd-daily-living-v5';
 const ASSETS = [
   './',
   './index.html',

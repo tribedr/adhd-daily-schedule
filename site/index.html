@@ -566,11 +566,11 @@
           <span id="low-battery-label">Low-Spoon</span>
         </button>
 
-        <button id="btn-export-ics-quick" type="button" title="Add today's schedule with real lock-screen alerts to iPhone or Android Calendar"
+        <button id="btn-export-ics-quick" type="button" title="Sync your daily schedule directly to your phone's Calendar app"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5"
           style="border-color: color-mix(in srgb, var(--primary) 45%, var(--border));">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>Phone Calendar (.ics)</span>
+          <span id="cal-quick-label">Phone Calendar (.ics)</span>
         </button>
 
         <button id="btn-zoom" type="button"
@@ -694,13 +694,24 @@
             <ul id="upcoming-alerts-list" class="space-y-1 text-xs"></ul>
           </div>
 
-          <div class="pt-2.5 border-t border-[var(--border)] space-y-2">
+          <div class="pt-2.5 border-t border-[var(--border)] space-y-2.5">
             <div>
-              <div class="text-xs font-semibold">Lock-Screen Phone Notifications</div>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              <div id="cal-sync-title" class="text-xs font-semibold">Phone Calendar Sync</div>
+              <p id="cal-sync-desc" class="text-xs text-[var(--muted-foreground)] mt-0.5">
                 Export to Apple Calendar, Google Calendar, or Outlook for reliable lock-screen reminders even when your phone is asleep.
               </p>
             </div>
+
+            <div id="native-cal-picker-wrap" class="hidden space-y-1">
+              <label for="native-cal-select" class="text-xs text-[var(--muted-foreground)]">Sync into calendar:</label>
+              <select id="native-cal-select" class="w-full rounded-xl px-2.5 py-2 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+            </div>
+
+            <label id="native-cal-autosync-wrap" class="hidden flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5">
+              <span>Auto-sync whenever I edit tasks</span>
+              <input id="opt-cal-autosync" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+            </label>
+
             <div class="flex items-center gap-2">
               <select id="ics-repeat" class="flex-1 rounded-xl px-2.5 py-2 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
                 <option value="daily" selected>Repeat every day</option>
@@ -709,6 +720,15 @@
               </select>
               <button id="btn-export-ics" type="button" class="btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer shrink-0">
                 Export .ics
+              </button>
+            </div>
+
+            <div id="native-cal-actions" class="hidden flex items-center gap-2">
+              <button id="btn-open-phone-cal" type="button" class="flex-1 btn-outline rounded-xl py-1.5 px-2.5 text-xs font-medium cursor-pointer">
+                Open Calendar App
+              </button>
+              <button id="btn-clear-phone-cal" type="button" class="btn-outline rounded-xl py-1.5 px-2.5 text-xs font-medium cursor-pointer" style="color: var(--error);">
+                Remove Synced
               </button>
             </div>
           </div>
@@ -929,8 +949,10 @@
 
       const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       const NativeNotif = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+      const NativeCalendar = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.PhoneCalendar : null;
       let nativeNotifPerm = 'prompt';
       let nativeSyncTimer = null;
+      let nativeCalSyncTimer = null;
 
       let swRegistration = null;
       if (!isNativeApp && 'serviceWorker' in navigator) {
@@ -1092,6 +1114,7 @@
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         queueNativeSync();
+        queueCalendarAutoSync();
       }
 
       function applyTheme() {
@@ -1174,7 +1197,7 @@
         } catch (e) {}
       }
 
-      function showToast(msg, undoFn = null) {
+      function showToast(msg, undoFn = null, actionLabel = 'Undo') {
         const wrap = document.getElementById('toast-wrap');
         const el = document.createElement('div');
         el.className = 'toast-in surface-card rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-lg pointer-events-auto flex items-center gap-3';
@@ -1182,8 +1205,8 @@
         if (undoFn) {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'underline font-semibold cursor-pointer text-[var(--primary)]';
-          btn.textContent = 'Undo';
+          btn.className = 'underline font-semibold cursor-pointer text-[var(--primary)] shrink-0';
+          btn.textContent = actionLabel;
           btn.onclick = () => { undoFn(); el.remove(); };
           el.appendChild(btn);
         }
@@ -1393,10 +1416,141 @@
         });
       }
 
+      function getCalSyncState() {
+        if (!state.calSync) {
+          state.calSync = { autoSync: false, calendarId: null, calendarName: '', lastCount: 0, repeat: 'daily' };
+        }
+        return state.calSync;
+      }
+
+      function queueCalendarAutoSync() {
+        if (!NativeCalendar) return;
+        const cs = getCalSyncState();
+        if (!cs.autoSync) return;
+        if (nativeCalSyncTimer) clearTimeout(nativeCalSyncTimer);
+        nativeCalSyncTimer = setTimeout(() => { syncNativePhoneCalendar(true); }, 1200);
+      }
+
+      async function populateNativeCalendars(requestIfNeeded = false) {
+        if (!NativeCalendar) return;
+        try {
+          if (!requestIfNeeded) {
+            const access = await NativeCalendar.checkAccess();
+            if (!access || !access.granted) return;
+          }
+          const res = await NativeCalendar.listCalendars();
+          const cals = (res && res.calendars) || [];
+          const sel = document.getElementById('native-cal-select');
+          const wrap = document.getElementById('native-cal-picker-wrap');
+          if (!sel || !wrap) return;
+          if (cals.length > 0) {
+            const cs = getCalSyncState();
+            const chosenId = cs.calendarId || res.selectedId || cals[0].id;
+            sel.innerHTML = cals.map(c =>
+              `<option value="${c.id}" ${Number(c.id) === Number(chosenId) ? 'selected' : ''}>${escapeHtml(c.name)}${c.primary ? ' (Primary)' : ''}</option>`
+            ).join('');
+            wrap.classList.remove('hidden');
+          }
+        } catch (e) {}
+      }
+
+      function initCalendarSyncUI() {
+        const cs = getCalSyncState();
+        const quickLabel = document.getElementById('cal-quick-label');
+        const mainBtn = document.getElementById('btn-export-ics');
+        const desc = document.getElementById('cal-sync-desc');
+        const repeatSel = document.getElementById('ics-repeat');
+        const autoWrap = document.getElementById('native-cal-autosync-wrap');
+        const autoChk = document.getElementById('opt-cal-autosync');
+        const actionsWrap = document.getElementById('native-cal-actions');
+
+        if (repeatSel && cs.repeat) repeatSel.value = cs.repeat;
+
+        if (NativeCalendar) {
+          if (quickLabel) quickLabel.textContent = 'Sync Phone Calendar';
+          if (mainBtn) mainBtn.textContent = 'Sync Now';
+          if (desc) {
+            desc.textContent = cs.calendarName
+              ? `Synced ${cs.lastCount || 0} tasks directly to "${cs.calendarName}" (with 5-min & start reminders).`
+              : 'Sync directly into your phone\'s Calendar app (Google / Samsung Calendar) with automatic reminders — no .ics files needed.';
+          }
+          if (autoWrap) autoWrap.classList.remove('hidden');
+          if (autoChk) autoChk.checked = !!cs.autoSync;
+          if (actionsWrap) actionsWrap.classList.remove('hidden');
+          populateNativeCalendars(false);
+        } else if (isNativeApp) {
+          if (quickLabel) quickLabel.textContent = 'Sync Phone Calendar';
+          if (mainBtn) mainBtn.textContent = 'Update APK to Sync';
+          if (desc) {
+            desc.textContent = 'Install the latest Android APK once to grant Calendar permission for direct 1-tap Phone Calendar sync.';
+          }
+        }
+      }
+
+      async function syncNativePhoneCalendar(silent = false) {
+        if (!NativeCalendar) return;
+        const cs = getCalSyncState();
+        const repeatMode = document.getElementById('ics-repeat') ? document.getElementById('ics-repeat').value : (cs.repeat || 'daily');
+        cs.repeat = repeatMode;
+        const sel = document.getElementById('native-cal-select');
+        const calId = sel && sel.value ? Number(sel.value) : (cs.calendarId ? Number(cs.calendarId) : -1);
+
+        const blocksToSync = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).map(b => ({
+          title: b.title,
+          startMin: b.startMin,
+          duration: b.duration,
+          alerts: b.alerts !== false,
+          description: b.steps && b.steps.length > 0
+            ? 'Micro-steps:\n' + b.steps.map(s => '• ' + s.text).join('\n')
+            : (CATEGORIES[b.category] ? CATEGORIES[b.category].label : 'Daily Living')
+        }));
+
+        try {
+          if (!silent) showToast('Syncing with your phone Calendar...');
+          const res = await NativeCalendar.syncSchedule({
+            blocks: blocksToSync,
+            repeat: repeatMode,
+            alertStart: !!state.notify.atStart,
+            alertHeads5: !!state.notify.headsUp5,
+            calendarId: calId > 0 ? calId : undefined
+          });
+          cs.calendarId = res.calendarId;
+          cs.calendarName = res.calendarName || 'Phone Calendar';
+          cs.lastCount = res.synced || 0;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          initCalendarSyncUI();
+          await populateNativeCalendars(false);
+          if (!silent) {
+            playChime('check');
+            showToast(`Synced ${cs.lastCount} tasks to ${cs.calendarName}!`, () => {
+              NativeCalendar.openCalendarApp().catch(() => {});
+            }, 'Open Calendar');
+          }
+        } catch (err) {
+          if (!silent) {
+            const msg = (err && err.message) ? err.message : 'Calendar sync failed — allow Calendar permission in phone Settings.';
+            showToast(msg);
+          }
+        }
+      }
+
       function exportIcsCalendar() {
+        if (NativeCalendar) {
+          syncNativePhoneCalendar(false);
+          return;
+        }
+        if (isNativeApp) {
+          showToast('Install the latest APK to enable direct Phone Calendar sync.', () => {
+            window.open('https://github.com/tribedr/adhd-daily-schedule/releases/download/app-latest/DailyLiving-Android.apk', '_blank');
+          }, 'Download APK');
+          return;
+        }
+
         const repeatMode = document.getElementById('ics-repeat') ? document.getElementById('ics-repeat').value : 'daily';
         const now = new Date();
         const datePrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        let tzName = '';
+        try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
 
         function fmtLocalDateTime(mins) {
           return `${datePrefix}T${String(Math.floor(mins / 60)).padStart(2, '0')}${String(mins % 60).padStart(2, '0')}00`;
@@ -1412,6 +1566,7 @@
           'CALSCALE:GREGORIAN',
           'X-WR-CALNAME:ADHD Daily Living'
         ];
+        if (tzName) lines.push(`X-WR-TIMEZONE:${tzName}`);
 
         const blocksToExport = state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks;
         const stamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
@@ -1453,7 +1608,7 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Exported ${blocksToExport.length} daily tasks (.ics). Open on your phone for lock-screen alerts!`);
+        showToast(`Exported ${blocksToExport.length} daily tasks (.ics). Open on your phone to import into Calendar!`);
       }
 
       function layoutBlocks(blocks) {
@@ -2565,6 +2720,66 @@
         if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); document.getElementById('presets-modal').classList.add('hidden'); }
       });
 
+      const optCalAuto = document.getElementById('opt-cal-autosync');
+      if (optCalAuto) {
+        optCalAuto.addEventListener('change', () => {
+          const cs = getCalSyncState();
+          cs.autoSync = optCalAuto.checked;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (cs.autoSync && NativeCalendar) {
+            syncNativePhoneCalendar(false);
+          } else {
+            showToast('Auto-sync to Phone Calendar turned off.');
+          }
+        });
+      }
+
+      const nativeCalSel = document.getElementById('native-cal-select');
+      if (nativeCalSel) {
+        nativeCalSel.addEventListener('change', () => {
+          const cs = getCalSyncState();
+          cs.calendarId = Number(nativeCalSel.value) || null;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (NativeCalendar) syncNativePhoneCalendar(false);
+        });
+      }
+
+      const repeatSelEl = document.getElementById('ics-repeat');
+      if (repeatSelEl) {
+        repeatSelEl.addEventListener('change', () => {
+          const cs = getCalSyncState();
+          cs.repeat = repeatSelEl.value;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        });
+      }
+
+      const btnOpenPhoneCal = document.getElementById('btn-open-phone-cal');
+      if (btnOpenPhoneCal) {
+        btnOpenPhoneCal.addEventListener('click', () => {
+          if (NativeCalendar) {
+            NativeCalendar.openCalendarApp().catch(() => showToast('Could not open phone Calendar app.'));
+          }
+        });
+      }
+
+      const btnClearPhoneCal = document.getElementById('btn-clear-phone-cal');
+      if (btnClearPhoneCal) {
+        btnClearPhoneCal.addEventListener('click', async () => {
+          if (!NativeCalendar) return;
+          try {
+            const res = await NativeCalendar.clearSyncedEvents();
+            const cs = getCalSyncState();
+            cs.lastCount = 0;
+            cs.calendarName = '';
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            initCalendarSyncUI();
+            showToast(`Removed ${res && res.deleted ? res.deleted : 0} synced events from Phone Calendar.`);
+          } catch (e) {
+            showToast('Could not remove synced events.');
+          }
+        });
+      }
+
       populateStartSelect();
       renderAll();
       if (autoResetOnLoad) {
@@ -2572,6 +2787,7 @@
         showToast('Good morning! New day — yesterday\'s checkmarks cleared.');
       }
       initNativeNotif();
+      initCalendarSyncUI();
       initUpdaterStatus();
       setTimeout(() => runAutoUpdateCheck(false), 2000);
       setTimeout(() => scrollToNow(false), 60);
