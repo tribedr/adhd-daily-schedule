@@ -526,6 +526,11 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-lock-app" type="button" title="Lock private schedule"
+            class="hidden btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center justify-center">
+            <span aria-hidden="true">🔒</span>
+          </button>
+
           <button id="btn-theme" type="button" title="Toggle light/dark theme"
             class="btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center justify-center">
             <span id="theme-icon" aria-hidden="true">🌙</span>
@@ -538,7 +543,7 @@
             <span class="hidden sm:inline" id="alerts-header-label">Alerts On</span>
           </button>
 
-          <button id="btn-settings-header" type="button" title="Settings & App Updates"
+          <button id="btn-settings-header" type="button" title="Settings, Privacy & App Updates"
             class="btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 relative">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span id="settings-update-dot" class="hidden w-2 h-2 rounded-full" style="background-color: var(--primary);"></span>
@@ -580,17 +585,17 @@
           <span id="low-battery-label">Low-Spoon</span>
         </button>
 
-        <button id="btn-export-ics-quick" type="button" title="Import appointments from your phone calendar INTO this app (won't flood your main calendar)"
+        <button id="btn-export-ics-quick" type="button" title="Import appointments & birthdays from your phone calendar INTO this app (won't flood your main calendar)"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5"
           style="border-color: color-mix(in srgb, var(--primary) 45%, var(--border));">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span id="cal-quick-label">Import Calendar</span>
         </button>
 
-        <button id="btn-add-appt-quick" type="button" title="Add a dated appointment or reminder"
+        <button id="btn-add-appt-quick" type="button" title="Add an appointment, birthday, bill, or other reminder"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
           style="border-color: color-mix(in srgb, var(--error) 45%, var(--border)); color: var(--error);">
-          <span>+ Appt</span>
+          <span>+ Event</span>
         </button>
 
         <button id="btn-zoom" type="button"
@@ -641,6 +646,9 @@
               <div id="day-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--success);"></div>
             </div>
           </div>
+
+          <!-- Separate Event Categories Filter Bar (Appointments, Birthdays, Bills, Other) -->
+          <div id="event-type-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
         </div>
 
         <!-- Daily View: All-Day Appointments Banner + Hourly Timeline -->
@@ -937,7 +945,56 @@
         </div>
       </div>
 
-      <!-- Section 2: Appearance & Daily Reset -->
+      <!-- Section 2: Privacy & On-Device Data -->
+      <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">🔒 Privacy & Your Data</div>
+          <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);">On-Device Only</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Everything you save (tasks, appointments, birthdays, brain dumps) stays <strong>100% private on your own device</strong> — never uploaded, shared, or synced to any cloud server.
+        </p>
+
+        <div class="pt-1 border-t border-[var(--border)] space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium">Private PIN Lock</span>
+            <span id="pin-status-text" class="text-[var(--muted-foreground)]">Off</span>
+          </div>
+          <label id="pin-autolock-wrap" class="hidden flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+            <span>Auto-lock when leaving app</span>
+            <input id="opt-lock-on-hide" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+          </label>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-pin-setup" type="button" class="flex-1 btn-outline rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer">
+              Set 4-Digit PIN
+            </button>
+            <button id="btn-pin-lock-now" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">
+              Lock Now
+            </button>
+            <button id="btn-pin-remove" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error);">
+              Remove PIN
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border)] space-y-2">
+          <div class="text-xs font-medium">Private Local Backup</div>
+          <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-export-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+              Export Backup
+            </button>
+            <button id="btn-import-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+              Restore Backup
+            </button>
+            <button id="btn-wipe-data" type="button" class="btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
+              Erase Data
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Appearance & Daily Reset -->
       <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
         <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Appearance & Daily Reset</div>
 
@@ -966,7 +1023,7 @@
         </button>
       </div>
 
-      <!-- Section 3: Day Modes & Templates -->
+      <!-- Section 4: Day Modes & Templates -->
       <div class="border-t border-[var(--border)] pt-3 space-y-2">
         <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Switch Daily Living Template</div>
         <button type="button" data-tpl="home" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
@@ -1016,11 +1073,11 @@
     </div>
   </div>
 
-  <!-- Add / Edit Appointment Modal -->
+  <!-- Add / Edit Event Modal (Appointments, Birthdays, Bills, Other) -->
   <div id="appt-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
     <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="appt-modal-heading">
       <div class="flex items-center justify-between">
-        <h3 id="appt-modal-heading" class="text-base font-semibold">Add Appointment</h3>
+        <h3 id="appt-modal-heading" class="text-base font-semibold">Add Event / Appointment</h3>
         <button id="appt-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -1030,8 +1087,18 @@
         <input type="hidden" id="a-id" />
 
         <div class="space-y-1">
-          <label for="a-title" class="text-xs font-medium text-[var(--muted-foreground)]">Appointment / Event Name</label>
-          <input id="a-title" type="text" required placeholder="e.g., Doctor visit, Dentist, Rent due, Mom's birthday"
+          <label for="a-type" class="text-xs font-medium text-[var(--muted-foreground)]">Event Category</label>
+          <select id="a-type" class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="appointment">🩺 Appointment (Doctor, Dentist, Call...)</option>
+            <option value="birthday">🎂 Birthday / Anniversary</option>
+            <option value="bill">💳 Bill / Deadline / Refill</option>
+            <option value="other">✨ Other Event / Reminder</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="a-title" class="text-xs font-medium text-[var(--muted-foreground)]">Event Name</label>
+          <input id="a-title" type="text" required placeholder="e.g., Doctor visit, Mom's birthday, Rent due"
             class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
         </div>
 
@@ -1078,7 +1145,7 @@
 
         <div class="space-y-1">
           <label for="a-location" class="text-xs font-medium text-[var(--muted-foreground)]">Location or Notes (optional)</label>
-          <input id="a-location" type="text" placeholder="e.g., Main St Clinic, bring ID"
+          <input id="a-location" type="text" placeholder="e.g., Main St Clinic, gift idea, bring ID"
             class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
         </div>
 
@@ -1091,10 +1158,79 @@
           <button id="a-delete" type="button" class="hidden text-xs font-medium px-2.5 py-2 rounded-lg cursor-pointer" style="color: var(--error);">Delete</button>
           <div class="flex items-center gap-2 ml-auto">
             <button id="appt-cancel" type="button" class="btn-outline rounded-xl px-4 py-2 text-xs font-medium cursor-pointer">Cancel</button>
-            <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Save Appointment</button>
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Save Event</button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Set / Change Private PIN Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.55);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="pin-modal-heading">
+      <div class="flex items-center justify-between">
+        <h3 id="pin-modal-heading" class="text-base font-semibold">Set Private 4-Digit PIN</h3>
+        <button id="pin-modal-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">Locks your schedule on this device so only you can view your tasks, appointments, and birthdays.</p>
+      <form id="pin-form" class="space-y-3">
+        <div class="space-y-1">
+          <label for="pin-new" class="text-xs font-medium text-[var(--muted-foreground)]">4-Digit PIN</label>
+          <input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••"
+            class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono text-center" />
+        </div>
+        <div class="space-y-1">
+          <label for="pin-confirm" class="text-xs font-medium text-[var(--muted-foreground)]">Confirm PIN</label>
+          <input id="pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••"
+            class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-mono text-center" />
+        </div>
+        <div id="pin-form-error" class="hidden text-xs font-medium" style="color: var(--error);"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="pin-modal-cancel" type="button" class="btn-outline rounded-xl px-4 py-2 text-xs font-medium cursor-pointer">Cancel</button>
+          <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Save PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Screen Privacy Lock Overlay -->
+  <div id="privacy-lock-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: var(--background);">
+    <div class="surface-card rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl text-center" style="max-width: 22rem;">
+      <div class="space-y-1">
+        <div style="font-size: 28px;" aria-hidden="true">🔒</div>
+        <h2 class="text-base font-semibold">Private Schedule Locked</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Enter your 4-digit PIN to view your private tasks & events.</p>
+      </div>
+
+      <div id="lock-pin-dots" class="flex items-center justify-center gap-3 py-2">
+        <span class="rounded-full border border-[var(--border)]" style="width: 14px; height: 14px;"></span>
+        <span class="rounded-full border border-[var(--border)]" style="width: 14px; height: 14px;"></span>
+        <span class="rounded-full border border-[var(--border)]" style="width: 14px; height: 14px;"></span>
+        <span class="rounded-full border border-[var(--border)]" style="width: 14px; height: 14px;"></span>
+      </div>
+
+      <div id="lock-pin-error" class="hidden text-xs font-medium" style="color: var(--error);">Incorrect PIN — try again.</div>
+
+      <div id="lock-keypad" class="grid grid-cols-3 gap-2">
+        <button type="button" data-pin-key="1" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">1</button>
+        <button type="button" data-pin-key="2" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">2</button>
+        <button type="button" data-pin-key="3" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">3</button>
+        <button type="button" data-pin-key="4" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">4</button>
+        <button type="button" data-pin-key="5" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">5</button>
+        <button type="button" data-pin-key="6" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">6</button>
+        <button type="button" data-pin-key="7" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">7</button>
+        <button type="button" data-pin-key="8" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">8</button>
+        <button type="button" data-pin-key="9" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">9</button>
+        <button type="button" data-pin-key="clear" class="btn-ghost rounded-xl py-3 text-xs font-semibold cursor-pointer">Clear</button>
+        <button type="button" data-pin-key="0" class="btn-outline rounded-xl py-3 text-base font-mono font-semibold cursor-pointer">0</button>
+        <button type="button" data-pin-key="back" class="btn-ghost rounded-xl py-3 text-sm font-semibold cursor-pointer">⌫</button>
+      </div>
+
+      <button id="btn-forgot-pin-wipe" type="button" class="btn-ghost rounded-lg px-2 py-1 text-xs cursor-pointer" style="color: var(--muted-foreground);">
+        Forgot PIN? Reset local app data
+      </button>
     </div>
   </div>
 
@@ -1104,6 +1240,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'adhd_home_daily_schedule_selfhosted_v1';
+      const PRIVACY_KEY = 'adhd_home_daily_privacy_v1';
       const DAY_START_MIN = 7 * 60;
       const DAY_END_MIN = 23 * 60;
 
@@ -1115,12 +1252,19 @@
         joy:   { label: 'Rest, Social & Joy',  colorVar: '--chart-5' }
       };
 
+      const EVENT_TYPES = {
+        appointment: { label: 'Appointments', singular: 'Appointment', short: 'Appt',     icon: '🩺', colorVar: '--error' },
+        birthday:    { label: 'Birthdays',    singular: 'Birthday',    short: 'Birthday', icon: '🎂', colorVar: '--chart-5' },
+        bill:        { label: 'Bills & Due',  singular: 'Bill / Due',  short: 'Bill',     icon: '💳', colorVar: '--warning' },
+        other:       { label: 'Other Events', singular: 'Other Event', short: 'Other',    icon: '✨', colorVar: '--chart-2' }
+      };
+      const EVENT_TYPE_ORDER = ['birthday', 'appointment', 'bill', 'other'];
+
       const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
       const NativeNotif = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
       const NativeCalendar = isNativeApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.PhoneCalendar : null;
       let nativeNotifPerm = 'prompt';
       let nativeSyncTimer = null;
-      let nativeCalSyncTimer = null;
 
       let swRegistration = null;
       if (!isNativeApp && 'serviceWorker' in navigator) {
@@ -1250,6 +1394,8 @@
               parsed.autoResetDaily = parsed.autoResetDaily !== false;
               parsed.appointments = Array.isArray(parsed.appointments) ? parsed.appointments : [];
               parsed.importedEvents = Array.isArray(parsed.importedEvents) ? parsed.importedEvents : [];
+              parsed.eventTypeOverrides = (parsed.eventTypeOverrides && typeof parsed.eventTypeOverrides === 'object') ? parsed.eventTypeOverrides : {};
+              parsed.eventTypeFilter = parsed.eventTypeFilter || 'all';
               parsed.calImport = Object.assign({ autoImport: true, count: parsed.importedEvents.length, lastImportedAt: 0 }, parsed.calImport || {});
               const prevDay = parsed.lastActiveDay || parsed.firedDay;
               if (prevDay && prevDay !== today) {
@@ -1284,6 +1430,8 @@
           blocks: TEMPLATES.home(),
           appointments: [],
           importedEvents: [],
+          eventTypeOverrides: {},
+          eventTypeFilter: 'all',
           calImport: { autoImport: true, count: 0, lastImportedAt: 0 },
           dumps: [
             { id: uid('d'), text: 'Refill prescription before Friday', done: false },
@@ -1313,6 +1461,27 @@
       let snoozeTimeout = null;
       let timer = { total: 900, remaining: 900, running: false, interval: null };
 
+      function detectEventType(ev, fallback = 'other') {
+        const hay = `${ev.calendarName || ''} ${ev.title || ''} ${ev.description || ''}`;
+        if (/\b(birthdays?|b-?days?|anniversar(y|ies)|born)\b|🎂|🎉/i.test(hay)) return 'birthday';
+        if (/\b(rent|bills?|due|pay|payments?|invoices?|tax(es)?|renew(al|als)?|refills?|prescriptions?|insurance|utilities|mortgage)\b|💳/i.test(hay)) return 'bill';
+        if (/\b(appointments?|appts?|doctors?|dr\.?\s|dentists?|therapy|therapists?|clinics?|hospitals?|check-?ups?|vets?|optometrists?|haircuts?|salons?|meetings?|calls?|interviews?|exams?|labs?|blood\s*work|counseling|physio|specialists?)\b|🩺/i.test(hay)) return 'appointment';
+        return fallback;
+      }
+
+      function getEventType(ev) {
+        if (!ev) return 'other';
+        const ov = state.eventTypeOverrides && state.eventTypeOverrides[ev.id];
+        if (ov && EVENT_TYPES[ov]) return ov;
+        if (ev.eventType && EVENT_TYPES[ev.eventType]) return ev.eventType;
+        return detectEventType(ev, ev._source === 'custom' ? 'appointment' : 'other');
+      }
+
+      function getEventMeta(ev) {
+        const type = typeof ev === 'string' ? ev : getEventType(ev);
+        return EVENT_TYPES[type] || EVENT_TYPES.other;
+      }
+
       function appointmentMatchesDate(appt, dateKey) {
         if (!appt || !appt.date) return false;
         if (appt.date === dateKey) return true;
@@ -1326,34 +1495,49 @@
         return false;
       }
 
-      function getEventsForDate(dateKey) {
+      function getEventsForDate(dateKey, applyFilter = false) {
         const list = [];
         const seen = new Set();
         (state.importedEvents || []).forEach(ev => {
           if (ev && ev.date === dateKey && !seen.has(ev.id)) {
             seen.add(ev.id);
-            list.push({ ...ev, _source: 'phone', _isAppt: true, _occDate: dateKey });
+            const item = { ...ev, _source: 'phone', _isAppt: true, _occDate: dateKey };
+            item.eventType = getEventType(item);
+            list.push(item);
           }
         });
         (state.appointments || []).forEach(ev => {
           if (appointmentMatchesDate(ev, dateKey) && !seen.has(ev.id)) {
             seen.add(ev.id);
-            list.push({ ...ev, _source: 'custom', _isAppt: true, _occDate: dateKey });
+            const item = { ...ev, _source: 'custom', _isAppt: true, _occDate: dateKey };
+            item.eventType = getEventType(item);
+            list.push(item);
           }
         });
-        list.sort((a, b) => {
+        const filtered = (applyFilter && state.eventTypeFilter && state.eventTypeFilter !== 'all')
+          ? list.filter(ev => ev.eventType === state.eventTypeFilter)
+          : list;
+        filtered.sort((a, b) => {
           if (!!a.allDay !== !!b.allDay) return a.allDay ? -1 : 1;
           return (a.startMin || 0) - (b.startMin || 0) || String(a.title || '').localeCompare(String(b.title || ''));
         });
-        return list;
+        return filtered;
       }
 
       function getEventById(id) {
         if (!id) return null;
         const custom = (state.appointments || []).find(a => a.id === id);
-        if (custom) return { ...custom, _source: 'custom', _isAppt: true };
+        if (custom) {
+          const item = { ...custom, _source: 'custom', _isAppt: true };
+          item.eventType = getEventType(item);
+          return item;
+        }
         const phone = (state.importedEvents || []).find(e => e.id === id);
-        if (phone) return { ...phone, _source: 'phone', _isAppt: true };
+        if (phone) {
+          const item = { ...phone, _source: 'phone', _isAppt: true };
+          item.eventType = getEventType(item);
+          return item;
+        }
         return null;
       }
 
@@ -1561,19 +1745,21 @@
           for (let offset = 0; offset < 14 && apptCount < maxApptNotifs; offset++) {
             const dayDate = addDays(todayNoon, offset);
             const dk = toDateKey(dayDate);
-            const dayEvents = getEventsForDate(dk);
+            const dayEvents = getEventsForDate(dk, false);
             for (let i = 0; i < dayEvents.length && apptCount < maxApptNotifs; i++) {
               const ev = dayEvents[i];
               if (ev.alerts === false) continue;
+              const meta = getEventMeta(ev);
               const y = dayDate.getFullYear(), mo = dayDate.getMonth(), da = dayDate.getDate();
 
               if (ev.allDay) {
                 const morningMs = new Date(y, mo, da, 8, 30, 0, 0).getTime();
                 if (morningMs > nowMs + 5000) {
+                  const titlePrefix = ev.eventType === 'birthday' ? `${meta.icon} Birthday Today: ` : ev.eventType === 'bill' ? `${meta.icon} Due Today: ` : `${meta.icon} Today: `;
                   toSchedule.push({
                     id: apptNotifId++,
-                    title: `Today: ${ev.title}`,
-                    body: ev.location ? `${ev.location} · All-day event` : (ev.calendarName ? `From ${ev.calendarName}` : 'All-day appointment'),
+                    title: `${titlePrefix}${ev.title}`,
+                    body: ev.location ? `${ev.location} · ${meta.singular}` : (ev.calendarName ? `${meta.singular} · ${ev.calendarName}` : `All-day ${meta.singular.toLowerCase()}`),
                     channelId: 'adhd_schedule',
                     schedule: { at: new Date(morningMs), allowWhileIdle: true }
                   });
@@ -1589,7 +1775,7 @@
               if (state.notify.appt30 && evStartMs - 30 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `In 30 min: ${ev.title}`,
+                  title: `${meta.icon} In 30 min: ${ev.title}`,
                   body: `Get ready · ${subBody}`,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs - 30 * 60000), allowWhileIdle: true }
@@ -1599,7 +1785,7 @@
               if (state.notify.headsUp5 && evStartMs - 5 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `In 5 min: ${ev.title}`,
+                  title: `${meta.icon} In 5 min: ${ev.title}`,
                   body: subBody,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs - 5 * 60000), allowWhileIdle: true }
@@ -1609,7 +1795,7 @@
               if (state.notify.atStart && evStartMs > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `Appointment: ${ev.title}`,
+                  title: `${meta.icon} ${meta.singular}: ${ev.title}`,
                   body: subBody,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs), allowWhileIdle: true }
@@ -1684,10 +1870,13 @@
         let sub = '';
 
         if (isAppt) {
-          if (kind === 'appt30') { kicker = 'Appointment in 30 min · Get Ready'; notifPrefix = 'In 30 min: '; }
-          else if (kind === 'appt5') { kicker = 'Appointment in 5 min'; notifPrefix = 'In 5 min: '; }
-          else if (kind === 'apptAllDay') { kicker = 'Today\'s Appointment'; notifPrefix = 'Today: '; }
-          else { kicker = 'Appointment Starting Now'; notifPrefix = 'Appointment: '; }
+          const meta = getEventMeta(item);
+          if (kind === 'appt30') { kicker = `${meta.icon} ${meta.singular} in 30 min · Get Ready`; notifPrefix = `${meta.icon} In 30 min: `; }
+          else if (kind === 'appt5') { kicker = `${meta.icon} ${meta.singular} in 5 min`; notifPrefix = `${meta.icon} In 5 min: `; }
+          else if (kind === 'apptAllDay') {
+            kicker = item.eventType === 'birthday' ? `${meta.icon} Birthday Today!` : item.eventType === 'bill' ? `${meta.icon} Due Today` : `${meta.icon} Today's ${meta.singular}`;
+            notifPrefix = `${meta.icon} Today: `;
+          } else { kicker = `${meta.icon} ${meta.singular} Starting Now`; notifPrefix = `${meta.icon} ${meta.singular}: `; }
 
           const timeLabel = item.allDay
             ? 'All day'
@@ -1768,9 +1957,9 @@
           }
         });
 
-        // Also check today's imported phone appointments & in-app appointments
+        // Also check today's imported phone events & in-app events (Birthdays, Appointments, Bills, Other)
         const todayStr = toDateKey(new Date());
-        getEventsForDate(todayStr).forEach(ev => {
+        getEventsForDate(todayStr, false).forEach(ev => {
           if (ev.alerts === false) return;
           if (ev.allDay) {
             if (nm === 8 * 60 + 30) {
@@ -1835,8 +2024,8 @@
           if (mainBtn) mainBtn.textContent = phoneCount > 0 ? 'Refresh Phone Calendar' : 'Import Phone Calendar';
           if (desc) {
             desc.textContent = phoneCount > 0
-              ? `Showing ${phoneCount} phone appointment${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} with alerts inside this app. Your main calendar is never flooded.`
-              : 'Pulls appointments FROM your phone calendar INTO this app for reminders — never pushes daily chores onto your main calendar.';
+              ? `Showing ${phoneCount} private on-device phone event${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} (auto-sorted into Birthdays, Appointments, Bills & Other).`
+              : 'Pulls appointments & birthdays FROM your phone calendar INTO this app (read-only & private on your phone).';
           }
           if (autoWrap) autoWrap.classList.remove('hidden');
           if (autoChk) autoChk.checked = ci.autoImport !== false;
@@ -1845,15 +2034,15 @@
           if (quickLabel) quickLabel.textContent = 'Import Calendar';
           if (mainBtn) mainBtn.textContent = 'Update APK to Import';
           if (desc) {
-            desc.textContent = 'Tap Settings → Install Full APK once to pull appointments directly from your phone calendar (read-only) without flooding it.';
+            desc.textContent = 'Tap Settings → Install Full APK once to pull appointments & birthdays directly from your phone calendar (read-only).';
           }
         } else {
           if (quickLabel) quickLabel.textContent = 'Import .ics';
           if (mainBtn) mainBtn.textContent = phoneCount > 0 ? 'Re-Import .ics File' : 'Import .ics Calendar';
           if (desc) {
             desc.textContent = phoneCount > 0
-              ? `Loaded ${phoneCount} imported appointment${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} with alerts inside this app. Your main calendar stays untouched.`
-              : 'Import an .ics file from Apple/Google Calendar or tap + Add Appt. Appointments stay inside this app with alerts and never flood your main calendar.';
+              ? `Loaded ${phoneCount} private imported event${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} (sorted into Birthdays, Appointments, Bills & Other).`
+              : 'Import an .ics file or tap + Event. Everything stays private on your device and never floods your main calendar.';
           }
         }
       }
@@ -1865,7 +2054,7 @@
               const access = await NativeCalendar.checkAccess();
               if (!access || !access.granted) return;
             } else {
-              showToast('Reading appointments from your phone calendar...');
+              showToast('Reading events from your phone calendar...');
             }
             const res = await NativeCalendar.readEvents({});
             const rawEvents = (res && Array.isArray(res.events)) ? res.events : [];
@@ -1889,9 +2078,9 @@
                 duration = Math.max(15, Math.min(720, Math.round((endMs - startMs) / 60000) || 60));
               }
 
-              return {
+              const obj = {
                 id: String(ev.id || uid('cal')),
-                title: String(ev.title || 'Appointment').trim(),
+                title: String(ev.title || 'Event').trim(),
                 date: dateStr,
                 allDay,
                 startMin,
@@ -1902,6 +2091,8 @@
                 alerts: true,
                 repeat: 'none'
               };
+              obj.eventType = detectEventType(obj, 'other');
+              return obj;
             });
 
             state.importedEvents = mapped;
@@ -1915,8 +2106,8 @@
             if (!silent) {
               playChime('check');
               showToast(mapped.length > 0
-                ? `Imported ${mapped.length} appointment${mapped.length === 1 ? '' : 's'} into app (main calendar untouched)!`
-                : 'No upcoming phone calendar appointments found.');
+                ? `Imported ${mapped.length} event${mapped.length === 1 ? '' : 's'} into app (sorted by category)!`
+                : 'No upcoming phone calendar events found.');
             }
           } catch (err) {
             if (!silent) {
@@ -1999,6 +2190,7 @@
           }
 
           const baseDate = new Date(dtStart.date.getFullYear(), dtStart.date.getMonth(), dtStart.date.getDate(), 12, 0, 0, 0);
+          const autoType = detectEventType({ title: summary, description, calendarName: 'Imported .ics' }, 'other');
           const pushOcc = (d, occIdx) => {
             if (d < minDate || d > maxDate) return;
             events.push({
@@ -2011,6 +2203,7 @@
               location,
               calendarName: 'Imported .ics',
               description,
+              eventType: autoType,
               alerts: true,
               repeat: 'none'
             });
@@ -2149,10 +2342,10 @@
         document.getElementById('day-progress-bar').style.width = `${pct}%`;
 
         const nm = nowMinutes();
-        const todayAppts = getEventsForDate(toDateKey(now)).filter(ev => !ev.allDay && nm >= ev.startMin && nm < ev.startMin + (ev.duration || 60));
+        const todayAppts = getEventsForDate(toDateKey(now), false).filter(ev => !ev.allDay && nm >= ev.startMin && nm < ev.startMin + (ev.duration || 60));
         const activeNow = state.blocks.find(b => nm >= b.startMin && nm < b.startMin + b.duration);
         document.getElementById('active-now-banner').textContent = todayAppts[0]
-          ? `📅 Now: ${todayAppts[0].title}`
+          ? `${getEventMeta(todayAppts[0]).icon} Now: ${todayAppts[0].title}`
           : (activeNow ? `Now: ${activeNow.title}` : 'Open window right now');
 
         const alertsEnabled = state.notify.atStart || state.notify.headsUp5 || state.notify.appt30;
@@ -2189,6 +2382,44 @@
         legend.innerHTML = html;
       }
 
+      function renderEventTypeBar() {
+        const bar = document.getElementById('event-type-bar');
+        if (!bar) return;
+        const counts = { all: 0, birthday: 0, appointment: 0, bill: 0, other: 0 };
+        const seen = new Set();
+        (state.importedEvents || []).forEach(ev => {
+          if (!ev || seen.has(ev.id)) return;
+          seen.add(ev.id);
+          const t = getEventType({ ...ev, _source: 'phone' });
+          counts[t] = (counts[t] || 0) + 1;
+          counts.all++;
+        });
+        (state.appointments || []).forEach(ev => {
+          if (!ev || seen.has(ev.id)) return;
+          seen.add(ev.id);
+          const t = getEventType({ ...ev, _source: 'custom' });
+          counts[t] = (counts[t] || 0) + 1;
+          counts.all++;
+        });
+
+        const activeType = state.eventTypeFilter || 'all';
+        let html = `<button type="button" data-etype="all" class="etype-pill shrink-0 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer ${activeType === 'all' ? 'btn-primary' : 'btn-ghost'}">All Events${counts.all ? ` (${counts.all})` : ''}</button>`;
+        EVENT_TYPE_ORDER.forEach(key => {
+          const meta = EVENT_TYPES[key];
+          const active = activeType === key;
+          html += `
+            <button type="button" data-etype="${key}"
+              class="etype-pill shrink-0 rounded-lg px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${active ? 'btn-outline' : 'btn-ghost'}"
+              style="${active ? `border-color: var(${meta.colorVar}); color: var(--foreground); background-color: color-mix(in srgb, var(${meta.colorVar}) 12%, transparent);` : ''}">
+              <span aria-hidden="true">${meta.icon}</span>
+              <span>${meta.label}</span>
+              ${counts[key] ? `<span class="font-mono text-xs" style="opacity: 0.75;">${counts[key]}</span>` : ''}
+            </button>
+          `;
+        });
+        bar.innerHTML = html;
+      }
+
       function renderViewSwitcher() {
         document.querySelectorAll('.vmode-btn').forEach(btn => {
           const active = btn.dataset.vmode === viewMode;
@@ -2205,6 +2436,8 @@
         document.getElementById('panel-weekly-wrap').classList.toggle('hidden', viewMode !== 'weekly');
         document.getElementById('panel-monthly-wrap').classList.toggle('hidden', viewMode !== 'monthly');
         document.getElementById('panel-yearly-wrap').classList.toggle('hidden', viewMode !== 'yearly');
+
+        renderEventTypeBar();
 
         const labelEl = document.getElementById('nav-range-label');
         if (!labelEl) return;
@@ -2235,24 +2468,28 @@
 
         const activeDateKey = toDateKey(cursorDate);
         const viewingToday = isTodayDate(cursorDate);
-        const dayEvents = getEventsForDate(activeDateKey);
+        const dayEvents = getEventsForDate(activeDateKey, true);
         const allDayEvents = dayEvents.filter(e => e.allDay);
         const timedEvents = dayEvents.filter(e => !e.allDay);
 
-        // All-day appointments banner
+        // All-day events banner (Birthdays, All-day Bills, Appointments, Other)
         const allDayStrip = document.getElementById('daily-allday-strip');
         if (allDayStrip) {
           if (allDayEvents.length > 0) {
             allDayStrip.classList.remove('hidden');
-            allDayStrip.innerHTML = `<span class="font-semibold shrink-0" style="color: var(--error);">📅 All-Day:</span>` +
-              allDayEvents.map(ev => `
-                <button type="button" data-appt-id="${escapeHtml(ev.id)}"
-                  class="rounded-lg px-2 py-0.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
-                  style="background-color: color-mix(in srgb, var(--error) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border)); color: var(--foreground);">
-                  <span>${escapeHtml(ev.title)}</span>
-                  ${ev.location ? `<span class="text-[var(--muted-foreground)]">· ${escapeHtml(ev.location)}</span>` : ''}
-                </button>
-              `).join('');
+            allDayStrip.innerHTML = `<span class="font-semibold shrink-0 text-[var(--muted-foreground)]">All-Day:</span>` +
+              allDayEvents.map(ev => {
+                const meta = getEventMeta(ev);
+                return `
+                  <button type="button" data-appt-id="${escapeHtml(ev.id)}"
+                    class="rounded-lg px-2 py-0.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
+                    style="background-color: color-mix(in srgb, var(${meta.colorVar}) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(${meta.colorVar}) 38%, var(--border)); color: var(--foreground);">
+                    <span aria-hidden="true">${meta.icon}</span>
+                    <span>${escapeHtml(ev.title)}</span>
+                    ${ev.location ? `<span class="text-[var(--muted-foreground)]">· ${escapeHtml(ev.location)}</span>` : ''}
+                  </button>
+                `;
+              }).join('');
           } else {
             allDayStrip.classList.add('hidden');
             allDayStrip.innerHTML = '';
@@ -2289,7 +2526,6 @@
         }
 
         const visibleBlocks = state.categoryFilter === 'all' ? state.blocks : state.blocks.filter(b => b.category === state.categoryFilter);
-        // Merge timed appointments into layout so overlapping routine tasks & appointments sit neatly side-by-side
         const apptRenderItems = timedEvents.map(ev => {
           const rawStart = ev.startMin || 0;
           const rawDur = Math.max(15, ev.duration || 60);
@@ -2317,12 +2553,13 @@
           const isMedium = height >= 42 && height < 68;
 
           if (b._isAppt) {
+            const meta = getEventMeta(b);
             const isApptSelected = selectedApptId === b.id;
-            const bg = `color-mix(in srgb, var(--error) 13%, var(--card))`;
-            const border = `color-mix(in srgb, var(--error) 42%, var(--border))`;
-            const accent = `var(--error)`;
+            const bg = `color-mix(in srgb, var(${meta.colorVar}) 13%, var(--card))`;
+            const border = `color-mix(in srgb, var(${meta.colorVar}) 42%, var(--border))`;
+            const accent = `var(${meta.colorVar})`;
             const timeTxt = `${formatTime(b._rawStart)} – ${formatTime(b._rawStart + b._rawDur)}`;
-            const srcLabel = b._source === 'phone' ? (b.calendarName || 'Phone Calendar') : 'In-App Appt';
+            const srcLabel = b._source === 'phone' ? (b.calendarName || 'Phone Calendar') : meta.singular;
 
             gridHtml += `
               <div data-appt-id="${escapeHtml(b.id)}"
@@ -2331,11 +2568,11 @@
                 <div class="h-full px-2.5 ${isShort ? 'py-0.5 flex items-center gap-2' : 'py-1.5 flex flex-col justify-between'}">
                   <div class="flex items-start justify-between gap-1.5 min-w-0 w-full">
                     <div class="flex items-center gap-1.5 min-w-0">
-                      <span class="shrink-0 text-xs" aria-hidden="true">📅</span>
+                      <span class="shrink-0 text-xs" aria-hidden="true">${meta.icon}</span>
                       <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(b.title)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0 text-[var(--muted-foreground)]">
-                      ${b.alerts !== false ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Appointment alert enabled"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>' : ''}
+                      ${b.alerts !== false ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Event alert enabled"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>' : ''}
                       <span class="text-xs font-mono tabular-nums">${isShort ? formatTime(b._rawStart) : formatDuration(b._rawDur)}</span>
                     </div>
                   </div>
@@ -2346,7 +2583,7 @@
                     </div>
                   ` : ''}
                   ${!isShort && !isMedium && b.location ? `
-                    <div class="text-xs text-[var(--muted-foreground)] truncate opacity-90">${escapeHtml(srcLabel)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] truncate opacity-90">${escapeHtml(meta.singular)} · ${escapeHtml(srcLabel)}</div>
                   ` : ''}
                 </div>
               </div>
@@ -2407,6 +2644,50 @@
         grid.innerHTML = gridHtml;
       }
 
+      function renderEventRowButton(ev, occDate = null) {
+        const meta = getEventMeta(ev);
+        const sub = ev.location || (ev._source === 'phone' ? `${meta.singular} · ${ev.calendarName || 'Phone Calendar'}` : meta.singular);
+        return `
+          <button type="button" data-appt-id="${escapeHtml(ev.id)}" ${occDate ? `data-appt-date="${occDate}"` : ''}
+            class="w-full text-left rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer"
+            style="background-color: color-mix(in srgb, var(${meta.colorVar}) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(${meta.colorVar}) 32%, var(--border));">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 text-xs" aria-hidden="true">${meta.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate">${escapeHtml(ev.title)}</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(sub)}</div>
+              </div>
+            </div>
+            <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${ev.allDay ? 'All day' : formatTime(ev.startMin)}</span>
+          </button>
+        `;
+      }
+
+      function renderGroupedEventsHtml(events) {
+        const byType = {};
+        EVENT_TYPE_ORDER.forEach(t => { byType[t] = []; });
+        events.forEach(ev => {
+          const t = getEventType(ev);
+          (byType[t] || byType.other).push(ev);
+        });
+        const nonEmpty = EVENT_TYPE_ORDER.filter(t => byType[t].length > 0);
+        if (nonEmpty.length === 0) return '';
+        if (nonEmpty.length === 1) {
+          return `<div class="space-y-1.5">${byType[nonEmpty[0]].map(ev => renderEventRowButton(ev)).join('')}</div>`;
+        }
+        return `<div class="space-y-2.5">` + nonEmpty.map(t => {
+          const meta = EVENT_TYPES[t];
+          return `
+            <div class="space-y-1">
+              <div class="text-xs font-semibold flex items-center gap-1" style="color: var(${meta.colorVar});">
+                <span>${meta.icon}</span><span>${meta.label} (${byType[t].length})</span>
+              </div>
+              <div class="space-y-1.5">${byType[t].map(ev => renderEventRowButton(ev)).join('')}</div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
       function renderWeeklyView() {
         const wrap = document.getElementById('panel-weekly-wrap');
         if (!wrap) return;
@@ -2414,23 +2695,23 @@
         const routineCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).length;
         const doneCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).filter(b => b.done).length;
 
-        let totalWeekAppts = 0;
+        let totalWeekEvents = 0;
         const days = [];
         for (let i = 0; i < 7; i++) {
           const d = addDays(weekStart, i);
           const dk = toDateKey(d);
-          const evs = getEventsForDate(dk);
-          totalWeekAppts += evs.length;
+          const evs = getEventsForDate(dk, true);
+          totalWeekEvents += evs.length;
           days.push({ d, dk, evs, isToday: isTodayDate(d), isSelected: dk === toDateKey(cursorDate) });
         }
 
         let html = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="text-xs text-[var(--muted-foreground)]">
-              <span class="font-semibold text-[var(--foreground)]">${totalWeekAppts}</span> appointment${totalWeekAppts === 1 ? '' : 's'} this week · Daily routine repeats each day (${routineCount} tasks)
+              <span class="font-semibold text-[var(--foreground)]">${totalWeekEvents}</span> event${totalWeekEvents === 1 ? '' : 's'} this week · Daily routine repeats each day (${routineCount} tasks)
             </div>
-            <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
-              + Add Appt
+            <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer" style="color: var(--primary); border-color: color-mix(in srgb, var(--primary) 40%, var(--border));">
+              + Add Event
             </button>
           </div>
           <div class="space-y-2">
@@ -2438,38 +2719,29 @@
 
         days.forEach(({ d, dk, evs, isToday, isSelected }) => {
           const dayTitle = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          const typeBadges = EVENT_TYPE_ORDER.map(t => {
+            const cnt = evs.filter(e => getEventType(e) === t).length;
+            if (!cnt) return '';
+            const meta = EVENT_TYPES[t];
+            return `<span class="px-1.5 py-0.5 rounded text-xs font-mono font-semibold" style="background-color: color-mix(in srgb, var(${meta.colorVar}) 15%, transparent); color: var(${meta.colorVar});">${meta.icon} ${cnt}</span>`;
+          }).join('');
+
           html += `
             <div class="rounded-xl p-3 space-y-2" style="background-color: ${isToday ? 'color-mix(in srgb, var(--primary) 7%, var(--card))' : 'color-mix(in srgb, var(--foreground) 3%, transparent)'}; border: 1px solid ${isToday ? 'color-mix(in srgb, var(--primary) 45%, var(--border))' : isSelected ? 'var(--primary)' : 'var(--border)'};">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" data-open-day="${dk}" class="flex items-center gap-2 text-left cursor-pointer min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <button type="button" data-open-day="${dk}" class="flex items-center gap-1.5 text-left cursor-pointer min-w-0 flex-wrap">
                   <span class="text-sm font-semibold">${dayTitle}</span>
                   ${isToday ? '<span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: var(--primary); color: var(--primary-foreground);">Today</span>' : ''}
-                  ${evs.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-xs font-mono font-semibold" style="background-color: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error);">${evs.length} appt${evs.length === 1 ? '' : 's'}</span>` : ''}
+                  ${typeBadges}
                 </button>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" data-week-add-appt="${dk}" class="btn-ghost rounded-lg px-2 py-1 text-xs font-medium cursor-pointer" title="Add appointment on ${dayTitle}">+ Appt</button>
+                  <button type="button" data-week-add-appt="${dk}" class="btn-ghost rounded-lg px-2 py-1 text-xs font-medium cursor-pointer" title="Add event on ${dayTitle}">+ Event</button>
                   <button type="button" data-open-day="${dk}" class="btn-outline rounded-lg px-2 py-1 text-xs font-medium cursor-pointer">Open Day</button>
                 </div>
               </div>
-              ${evs.length > 0 ? `
-                <div class="space-y-1.5">
-                  ${evs.map(ev => `
-                    <button type="button" data-appt-id="${escapeHtml(ev.id)}" class="w-full text-left rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer"
-                      style="background-color: color-mix(in srgb, var(--error) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="shrink-0 text-xs">📅</span>
-                        <div class="min-w-0">
-                          <div class="text-xs font-semibold truncate">${escapeHtml(ev.title)}</div>
-                          ${ev.location ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ev.location)}</div>` : ''}
-                        </div>
-                      </div>
-                      <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${ev.allDay ? 'All day' : formatTime(ev.startMin)}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              ` : `
+              ${evs.length > 0 ? renderGroupedEventsHtml(evs) : `
                 <div class="text-xs text-[var(--muted-foreground)]">
-                  No appointments · ${isToday ? `${doneCount}/${routineCount} daily living tasks done today` : `${routineCount} daily living tasks`}
+                  No events · ${isToday ? `${doneCount}/${routineCount} daily living tasks done today` : `${routineCount} daily living tasks`}
                 </div>
               `}
             </div>
@@ -2503,7 +2775,7 @@
         for (let day = 1; day <= daysInMonth; day++) {
           const d = new Date(year, month, day, 12, 0, 0, 0);
           const dk = toDateKey(d);
-          const evs = getEventsForDate(dk);
+          const evs = getEventsForDate(dk, true);
           const isToday = dk === todayStr;
           const isSel = dk === selectedKey;
 
@@ -2525,8 +2797,11 @@
               <span class="text-xs font-mono tabular-nums ${isToday || isSel ? 'font-semibold' : ''}" style="${isToday ? 'color: var(--primary);' : ''}">${day}</span>
               ${evs.length > 0 ? `
                 <div class="flex items-center justify-center gap-0.5 flex-wrap w-full">
-                  ${evs.slice(0, 3).map(() => `<span class="rounded-full" style="width: 6px; height: 6px; background-color: var(--error); display: inline-block;"></span>`).join('')}
-                  ${evs.length > 3 ? `<span class="font-mono" style="font-size: 9px; color: var(--error);">+${evs.length - 3}</span>` : ''}
+                  ${evs.slice(0, 4).map(ev => {
+                    const meta = getEventMeta(ev);
+                    return `<span class="rounded-full" title="${escapeHtml(meta.singular + ': ' + ev.title)}" style="width: 6px; height: 6px; background-color: var(${meta.colorVar}); display: inline-block;"></span>`;
+                  }).join('')}
+                  ${evs.length > 4 ? `<span class="font-mono" style="font-size: 9px; color: var(--muted-foreground);">+${evs.length - 4}</span>` : ''}
                 </div>
               ` : `<span style="height: 6px;"></span>`}
             </button>
@@ -2534,34 +2809,21 @@
         }
         gridHtml += `</div>`;
 
-        const selEvents = getEventsForDate(selectedKey);
+        const selEvents = getEventsForDate(selectedKey, true);
         const selLabel = cursorDate.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
         const drawerHtml = `
           <div class="surface-subtle rounded-xl p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <div class="text-sm font-semibold">${selLabel}</div>
-                <div class="text-xs text-[var(--muted-foreground)]">${selEvents.length === 0 ? 'No appointments scheduled on this day' : `${selEvents.length} appointment${selEvents.length === 1 ? '' : 's'} with app alerts`}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${selEvents.length === 0 ? 'No events scheduled on this day' : `${selEvents.length} event${selEvents.length === 1 ? '' : 's'} with private app alerts`}</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" data-week-add-appt="${selectedKey}" class="btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">+ Add Appt</button>
+                <button type="button" data-week-add-appt="${selectedKey}" class="btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">+ Add Event</button>
                 <button type="button" data-open-day="${selectedKey}" class="btn-outline rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer">Open Day</button>
               </div>
             </div>
-            ${selEvents.length > 0 ? `
-              <div class="space-y-1.5">
-                ${selEvents.map(ev => `
-                  <button type="button" data-appt-id="${escapeHtml(ev.id)}" class="w-full text-left rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer"
-                    style="background-color: color-mix(in srgb, var(--error) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));">
-                    <div class="min-w-0">
-                      <div class="text-xs font-semibold truncate">📅 ${escapeHtml(ev.title)}</div>
-                      <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ev.location || (ev._source === 'phone' ? (ev.calendarName || 'Phone Calendar') : 'In-App Appointment'))}</div>
-                    </div>
-                    <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${ev.allDay ? 'All day' : formatTime(ev.startMin)}</span>
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
+            ${selEvents.length > 0 ? renderGroupedEventsHtml(selEvents) : ''}
           </div>
         `;
 
@@ -2590,16 +2852,17 @@
           }
           for (let d = 1; d <= daysInMonth; d++) {
             const dk = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const evs = getEventsForDate(dk);
+            const evs = getEventsForDate(dk, true);
             if (evs.length > 0) {
               monthCount += evs.length;
               evs.forEach(e => yearEvents.push({ ...e, _occDate: dk }));
             }
             const isToday = dk === todayStr;
+            const firstMeta = evs.length > 0 ? getEventMeta(evs[0]) : null;
             const style = isToday
               ? 'background-color: var(--primary); color: var(--primary-foreground); font-weight: 700;'
-              : evs.length > 0
-                ? 'background-color: color-mix(in srgb, var(--error) 22%, transparent); color: var(--error); font-weight: 700;'
+              : firstMeta
+                ? `background-color: color-mix(in srgb, var(${firstMeta.colorVar}) 24%, transparent); color: var(${firstMeta.colorVar}); font-weight: 700;`
                 : 'color: var(--muted-foreground);';
             cellsHtml += `<span class="rounded text-center font-mono" style="font-size: 10px; line-height: 16px; ${style}">${d}</span>`;
           }
@@ -2609,7 +2872,7 @@
               class="surface-subtle rounded-xl p-2.5 text-left space-y-1.5 cursor-pointer">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-semibold">${monthNames[m]}</span>
-                ${monthCount > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono" style="font-size: 10px; background-color: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error);">${monthCount}</span>` : ''}
+                ${monthCount > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono" style="font-size: 10px; background-color: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);">${monthCount}</span>` : ''}
               </div>
               <div class="grid grid-cols-7 gap-0.5">${cellsHtml}</div>
             </button>
@@ -2617,45 +2880,57 @@
         }
         monthsHtml += `</div>`;
 
-        // Upcoming appointments list for this year
+        // Separate Birthdays, Appointments, Bills & Other into dedicated cards below the year grid
         const todayNoon = new Date();
         todayNoon.setHours(12, 0, 0, 0);
-        const upcomingYear = yearEvents.filter(ev => ev._occDate >= todayStr).slice(0, 20);
-        const listToShow = upcomingYear.length > 0 ? upcomingYear : yearEvents.slice(0, 20);
+        const typesToRender = (state.eventTypeFilter && state.eventTypeFilter !== 'all')
+          ? [state.eventTypeFilter]
+          : EVENT_TYPE_ORDER;
 
-        let listHtml = `
-          <div class="surface-subtle rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">${upcomingYear.length > 0 ? `Upcoming in ${year}` : `Appointments in ${year}`}</div>
-              <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer">+ Add Appt</button>
-            </div>
-        `;
+        let sectionsHtml = `<div class="space-y-3">`;
+        typesToRender.forEach(tKey => {
+          const meta = EVENT_TYPES[tKey];
+          const allOfType = yearEvents.filter(ev => getEventType(ev) === tKey);
+          const upcoming = allOfType.filter(ev => ev._occDate >= todayStr).slice(0, 12);
+          const items = upcoming.length > 0 ? upcoming : allOfType.slice(0, 12);
 
-        if (listToShow.length === 0) {
-          listHtml += `<p class="text-xs text-[var(--muted-foreground)]">No appointments recorded for ${year} yet. Tap Import Calendar or + Add Appt to add appointments with alerts.</p>`;
-        } else {
-          listHtml += `<div class="space-y-1.5">`;
-          listToShow.forEach(ev => {
-            const d = parseDateKey(ev._occDate);
-            const diffDays = Math.round((d.getTime() - todayNoon.getTime()) / 86400000);
-            const badge = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : diffDays > 1 ? `In ${diffDays}d` : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-            listHtml += `
-              <button type="button" data-appt-id="${escapeHtml(ev.id)}" data-appt-date="${ev._occDate}"
-                class="w-full text-left rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer"
-                style="background-color: var(--card); border: 1px solid var(--border);">
-                <div class="min-w-0">
-                  <div class="text-xs font-semibold truncate">📅 ${escapeHtml(ev.title)}</div>
-                  <div class="text-xs text-[var(--muted-foreground)] truncate">${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${ev.allDay ? 'All day' : formatTime(ev.startMin)}</div>
+          sectionsHtml += `
+            <div class="surface-subtle rounded-xl p-3 space-y-2" style="border-left: 3px solid var(${meta.colorVar});">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-semibold flex items-center gap-1.5" style="color: var(${meta.colorVar});">
+                  <span>${meta.icon}</span>
+                  <span>${meta.label} in ${year} (${allOfType.length})</span>
                 </div>
-                <span class="px-2 py-0.5 rounded-lg text-xs font-mono shrink-0" style="background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error);">${badge}</span>
-              </button>
-            `;
-          });
-          listHtml += `</div>`;
-        }
-        listHtml += `</div>`;
+                <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" data-add-type="${tKey}" class="btn-outline rounded-lg px-2 py-1 text-xs font-medium cursor-pointer">+ Add ${meta.short}</button>
+              </div>
+              ${items.length === 0 ? `
+                <p class="text-xs text-[var(--muted-foreground)]">No ${meta.label.toLowerCase()} added for ${year} yet.</p>
+              ` : `
+                <div class="space-y-1.5">
+                  ${items.map(ev => {
+                    const d = parseDateKey(ev._occDate);
+                    const diffDays = Math.round((d.getTime() - todayNoon.getTime()) / 86400000);
+                    const badge = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : diffDays > 1 ? `In ${diffDays}d` : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                    return `
+                      <button type="button" data-appt-id="${escapeHtml(ev.id)}" data-appt-date="${ev._occDate}"
+                        class="w-full text-left rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer"
+                        style="background-color: var(--card); border: 1px solid var(--border);">
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold truncate">${meta.icon} ${escapeHtml(ev.title)}</div>
+                          <div class="text-xs text-[var(--muted-foreground)] truncate">${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${ev.allDay ? 'All day' : formatTime(ev.startMin)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-xs font-mono shrink-0" style="background-color: color-mix(in srgb, var(${meta.colorVar}) 14%, transparent); color: var(${meta.colorVar});">${badge}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          `;
+        });
+        sectionsHtml += `</div>`;
 
-        wrap.innerHTML = monthsHtml + listHtml;
+        wrap.innerHTML = monthsHtml + sectionsHtml;
       }
 
       function renderActiveScheduleView() {
@@ -2672,6 +2947,8 @@
         if (selectedApptId) {
           const ev = getEventById(selectedApptId);
           if (ev) {
+            const meta = getEventMeta(ev);
+            const curType = getEventType(ev);
             const d = parseDateKey(ev.date);
             const dateStr = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
             const timeStr = ev.allDay ? 'All day (8:30 AM reminder)' : `${formatTime(ev.startMin)} – ${formatTime(ev.startMin + (ev.duration || 60))} (${formatDuration(ev.duration || 60)})`;
@@ -2683,9 +2960,10 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 text-xs flex-wrap">
-                      <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error);">
-                        📅 ${isCustom ? 'In-App Appointment' : escapeHtml(ev.calendarName || 'Phone Calendar')}
+                      <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(${meta.colorVar}) 15%, transparent); color: var(${meta.colorVar});">
+                        ${meta.icon} ${meta.singular}
                       </span>
+                      <span class="text-[var(--muted-foreground)]">${isCustom ? 'Private on device' : escapeHtml(ev.calendarName || 'Phone Calendar')}</span>
                     </div>
                     <h2 class="text-base font-semibold mt-1 leading-snug">${escapeHtml(ev.title)}</h2>
                     <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${dateStr}${repLabel}</div>
@@ -2694,13 +2972,26 @@
                   <button type="button" data-appt-insp="back" class="btn-ghost rounded-lg px-2 py-1 text-xs cursor-pointer shrink-0">← Routine</button>
                 </div>
 
-                ${ev.location ? `<div class="surface-subtle rounded-xl px-3 py-2 text-xs"><span class="text-[var(--muted-foreground)]">Location:</span> ${escapeHtml(ev.location)}</div>` : ''}
+                ${ev.location ? `<div class="surface-subtle rounded-xl px-3 py-2 text-xs"><span class="text-[var(--muted-foreground)]">Location / Notes:</span> ${escapeHtml(ev.location)}</div>` : ''}
                 ${ev.description ? `<div class="surface-subtle rounded-xl px-3 py-2 text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(ev.description.slice(0, 260))}</div>` : ''}
+
+                <div class="space-y-1.5">
+                  <div class="text-xs text-[var(--muted-foreground)]">Category:</div>
+                  <div class="grid grid-cols-4 gap-1">
+                    ${EVENT_TYPE_ORDER.map(tKey => {
+                      const tm = EVENT_TYPES[tKey];
+                      const active = curType === tKey;
+                      return `<button type="button" data-appt-insp="set-type" data-appt-target="${escapeHtml(ev.id)}" data-new-type="${tKey}"
+                        class="rounded-lg px-1.5 py-1 text-xs font-medium cursor-pointer ${active ? 'btn-outline' : 'btn-ghost'}"
+                        style="${active ? `border-color: var(${tm.colorVar}); color: var(${tm.colorVar}); background-color: color-mix(in srgb, var(${tm.colorVar}) 12%, transparent);` : ''}">${tm.icon} ${tm.short}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
 
                 <div class="text-xs text-[var(--muted-foreground)]">
                   ${ev.alerts !== false
                     ? (ev.allDay ? '🔔 App alert: 8:30 AM on the day' : '🔔 App alerts: 30m before · 5m before · At start')
-                    : '🔕 Alerts muted for this appointment'}
+                    : '🔕 Alerts muted for this event'}
                 </div>
 
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -2708,7 +2999,7 @@
                     ${ev.alerts !== false ? 'Mute Alerts' : 'Enable Alerts'}
                   </button>
                   ${isCustom ? `
-                    <button type="button" data-appt-insp="edit" data-appt-target="${escapeHtml(ev.id)}" class="flex-1 btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">Edit Appointment</button>
+                    <button type="button" data-appt-insp="edit" data-appt-target="${escapeHtml(ev.id)}" class="flex-1 btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">Edit Event</button>
                   ` : `
                     <button type="button" data-appt-insp="open-cal" class="flex-1 btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">Read-Only from Phone</button>
                   `}
@@ -2835,15 +3126,16 @@
             if (state.notify.atStart && b.startMin > nm) upcoming.push({ at: b.startMin, label: `Start · ${b.title}` });
           });
 
-        getEventsForDate(toDateKey(new Date()))
+        getEventsForDate(toDateKey(new Date()), false)
           .filter(ev => ev.alerts !== false)
           .forEach(ev => {
+            const meta = getEventMeta(ev);
             if (ev.allDay) {
-              if (8 * 60 + 30 > nm) upcoming.push({ at: 8 * 60 + 30, label: `📅 Today · ${ev.title}`, isAppt: true });
+              if (8 * 60 + 30 > nm) upcoming.push({ at: 8 * 60 + 30, label: `${meta.icon} Today · ${ev.title}`, colorVar: meta.colorVar });
             } else {
-              if (state.notify.appt30 && ev.startMin - 30 > nm) upcoming.push({ at: ev.startMin - 30, label: `📅 30m · ${ev.title}`, isAppt: true });
-              if (state.notify.headsUp5 && ev.startMin - 5 > nm) upcoming.push({ at: ev.startMin - 5, label: `📅 5m · ${ev.title}`, isAppt: true });
-              if (state.notify.atStart && ev.startMin > nm) upcoming.push({ at: ev.startMin, label: `📅 Appt · ${ev.title}`, isAppt: true });
+              if (state.notify.appt30 && ev.startMin - 30 > nm) upcoming.push({ at: ev.startMin - 30, label: `${meta.icon} 30m · ${ev.title}`, colorVar: meta.colorVar });
+              if (state.notify.headsUp5 && ev.startMin - 5 > nm) upcoming.push({ at: ev.startMin - 5, label: `${meta.icon} 5m · ${ev.title}`, colorVar: meta.colorVar });
+              if (state.notify.atStart && ev.startMin > nm) upcoming.push({ at: ev.startMin, label: `${meta.icon} ${meta.short} · ${ev.title}`, colorVar: meta.colorVar });
             }
           });
 
@@ -2852,7 +3144,7 @@
         list.innerHTML = upcoming.length === 0
           ? `<li class="text-[var(--muted-foreground)]">No more alerts left today — rest easy tonight!</li>`
           : upcoming.slice(0, 5).map(u => `
-              <li class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 surface-subtle" style="${u.isAppt ? 'border-color: color-mix(in srgb, var(--error) 35%, var(--border));' : ''}">
+              <li class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 surface-subtle" style="${u.colorVar ? `border-color: color-mix(in srgb, var(${u.colorVar}) 38%, var(--border));` : ''}">
                 <span class="truncate">${escapeHtml(u.label)}</span>
                 <span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${formatTime(u.at)}</span>
               </li>
@@ -3014,15 +3306,19 @@
 
       function closeBlockModal() { document.getElementById('block-modal').classList.add('hidden'); }
 
-      function openApptModal(appt = null, presetDateKey = null) {
+      function openApptModal(appt = null, presetDateKey = null, presetType = null) {
         const modal = document.getElementById('appt-modal');
         if (!modal) return;
-        document.getElementById('appt-modal-heading').textContent = appt ? 'Edit Appointment' : 'Add Appointment';
+        const chosenType = appt ? getEventType(appt) : (presetType && EVENT_TYPES[presetType] ? presetType : (state.eventTypeFilter && state.eventTypeFilter !== 'all' ? state.eventTypeFilter : 'appointment'));
+        const meta = EVENT_TYPES[chosenType] || EVENT_TYPES.appointment;
+        document.getElementById('appt-modal-heading').textContent = appt ? `Edit ${meta.singular}` : `Add ${meta.singular}`;
         document.getElementById('a-id').value = appt ? appt.id : '';
+        const typeSel = document.getElementById('a-type');
+        if (typeSel) typeSel.value = chosenType;
         document.getElementById('a-title').value = appt ? appt.title : '';
         document.getElementById('a-date').value = appt ? appt.date : (presetDateKey || toDateKey(cursorDate));
-        document.getElementById('a-repeat').value = appt ? (appt.repeat || 'none') : 'none';
-        const isAllDay = appt ? !!appt.allDay : false;
+        document.getElementById('a-repeat').value = appt ? (appt.repeat || 'none') : (chosenType === 'birthday' ? 'yearly' : 'none');
+        const isAllDay = appt ? !!appt.allDay : (chosenType === 'birthday');
         document.getElementById('a-allday').checked = isAllDay;
         document.getElementById('a-time-row').classList.toggle('hidden', isAllDay);
         const defaultStart = Math.max(6 * 60, Math.min(23 * 60, Math.round(nowMinutes() / 15) * 15));
@@ -3269,13 +3565,24 @@
         if (apptBtn) selectAppointment(apptBtn.dataset.apptId);
       });
 
+      const eventTypeBar = document.getElementById('event-type-bar');
+      if (eventTypeBar) {
+        eventTypeBar.addEventListener('click', e => {
+          const pill = e.target.closest('[data-etype]');
+          if (!pill) return;
+          state.eventTypeFilter = pill.dataset.etype;
+          saveState();
+          renderActiveScheduleView();
+        });
+      }
+
       // Delegated clicks for Weekly, Monthly & Yearly views
       ['panel-weekly-wrap', 'panel-monthly-wrap', 'panel-yearly-wrap'].forEach(panelId => {
         const panel = document.getElementById(panelId);
         if (!panel) return;
         panel.addEventListener('click', e => {
           const addBtn = e.target.closest('[data-week-add-appt]');
-          if (addBtn) { openApptModal(null, addBtn.dataset.weekAddAppt); return; }
+          if (addBtn) { openApptModal(null, addBtn.dataset.weekAddAppt, addBtn.dataset.addType || null); return; }
 
           const apptBtn = e.target.closest('[data-appt-id]');
           if (apptBtn) { selectAppointment(apptBtn.dataset.apptId, apptBtn.dataset.apptDate || null); return; }
@@ -3335,12 +3642,26 @@
           }
           if (act === 'open-cal') {
             if (NativeCalendar) NativeCalendar.openCalendarApp().catch(() => {});
-            else showToast('Imported read-only from your calendar file.');
+            else showToast('Imported read-only & saved privately on this device.');
             return;
           }
           if (act === 'edit') {
             const found = (state.appointments || []).find(a => a.id === id);
             if (found) openApptModal(found);
+            return;
+          }
+          if (act === 'set-type') {
+            const newType = apptAct.dataset.newType;
+            if (!newType || !EVENT_TYPES[newType]) return;
+            if (!state.eventTypeOverrides) state.eventTypeOverrides = {};
+            state.eventTypeOverrides[id] = newType;
+            const custom = (state.appointments || []).find(a => a.id === id);
+            if (custom) custom.eventType = newType;
+            const phone = (state.importedEvents || []).find(ev => ev.id === id);
+            if (phone) phone.eventType = newType;
+            saveState();
+            renderAll();
+            showToast(`Moved to ${EVENT_TYPES[newType].icon} ${EVENT_TYPES[newType].label}.`);
             return;
           }
           if (act === 'toggle-alert') {
@@ -3349,7 +3670,7 @@
               found.alerts = found.alerts === false;
               saveState();
               renderAll();
-              showToast(found.alerts ? 'Appointment alerts enabled.' : 'Appointment alerts muted.');
+              showToast(found.alerts ? 'Event alerts enabled.' : 'Event alerts muted.');
             }
             return;
           }
@@ -3530,15 +3851,30 @@
       document.getElementById('a-allday').addEventListener('change', e => {
         document.getElementById('a-time-row').classList.toggle('hidden', e.target.checked);
       });
+      const apptTypeSel = document.getElementById('a-type');
+      if (apptTypeSel) {
+        apptTypeSel.addEventListener('change', e => {
+          const isNew = !document.getElementById('a-id').value;
+          const t = e.target.value;
+          const meta = EVENT_TYPES[t] || EVENT_TYPES.appointment;
+          document.getElementById('appt-modal-heading').textContent = isNew ? `Add ${meta.singular}` : `Edit ${meta.singular}`;
+          if (isNew && t === 'birthday') {
+            document.getElementById('a-allday').checked = true;
+            document.getElementById('a-time-row').classList.add('hidden');
+            document.getElementById('a-repeat').value = 'yearly';
+          }
+        });
+      }
       document.getElementById('a-delete').addEventListener('click', () => {
         const id = document.getElementById('a-id').value;
         state.appointments = (state.appointments || []).filter(a => a.id !== id);
+        if (state.eventTypeOverrides) delete state.eventTypeOverrides[id];
         if (selectedApptId === id) selectedApptId = null;
         saveState();
         initCalendarImportUI();
         closeApptModal();
         renderAll();
-        showToast('Appointment deleted.');
+        showToast('Event deleted.');
       });
       document.getElementById('appt-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -3546,26 +3882,29 @@
         const title = document.getElementById('a-title').value.trim();
         const date = document.getElementById('a-date').value;
         if (!title || !date) return;
+        const eventType = (document.getElementById('a-type') && document.getElementById('a-type').value) || 'appointment';
         const repeat = document.getElementById('a-repeat').value || 'none';
         const allDay = document.getElementById('a-allday').checked;
         const startMin = allDay ? 0 : parseInt(document.getElementById('a-start').value, 10);
         const duration = allDay ? 60 : parseInt(document.getElementById('a-duration').value, 10);
         const location = document.getElementById('a-location').value.trim();
         const alerts = document.getElementById('a-alerts').checked;
+        const meta = EVENT_TYPES[eventType] || EVENT_TYPES.appointment;
 
         if (!Array.isArray(state.appointments)) state.appointments = [];
         if (id) {
           const existing = state.appointments.find(a => a.id === id);
           if (existing) {
-            Object.assign(existing, { title, date, repeat, allDay, startMin, duration, location, alerts });
+            Object.assign(existing, { title, date, eventType, repeat, allDay, startMin, duration, location, alerts });
           }
+          if (state.eventTypeOverrides) state.eventTypeOverrides[id] = eventType;
           selectedApptId = id;
-          showToast('Appointment updated.');
+          showToast(`${meta.icon} ${meta.singular} updated.`);
         } else {
-          const na = { id: uid('appt'), title, date, repeat, allDay, startMin, duration, location, alerts };
+          const na = { id: uid('appt'), title, date, eventType, repeat, allDay, startMin, duration, location, alerts };
           state.appointments.push(na);
           selectedApptId = na.id;
-          showToast(`Appointment saved with alerts for ${date}.`);
+          showToast(`${meta.icon} ${meta.singular} saved privately on this device.`);
         }
         cursorDate = parseDateKey(date);
         saveState();
@@ -3956,7 +4295,302 @@
         });
       }
 
+      // ---- Private On-Device PIN Lock & Local Backup ----
+      function loadPrivacyConfig() {
+        try {
+          const raw = localStorage.getItem(PRIVACY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return { hash: parsed.hash || '', salt: parsed.salt || '', lockOnHide: parsed.lockOnHide !== false };
+            }
+          }
+        } catch (e) {}
+        return { hash: '', salt: '', lockOnHide: true };
+      }
+
+      let privacyConfig = loadPrivacyConfig();
+      let lockEntry = '';
+
+      function savePrivacyConfig() {
+        try { localStorage.setItem(PRIVACY_KEY, JSON.stringify(privacyConfig)); } catch (e) {}
+      }
+
+      function hashPin(pin, salt) {
+        let str = String(salt) + ':' + String(pin) + ':daily_living_private_v1';
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        for (let round = 0; round < 64; round++) {
+          for (let i = 0; i < str.length; i++) {
+            const c = str.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+            h2 = Math.imul(h2 ^ (c + round), 0x85ebca6b) >>> 0;
+          }
+          str = h1.toString(16) + ':' + h2.toString(16) + ':' + salt;
+        }
+        return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+      }
+
+      function hasPinEnabled() {
+        return !!(privacyConfig && privacyConfig.hash && privacyConfig.salt);
+      }
+
+      function syncPrivacyUI() {
+        const enabled = hasPinEnabled();
+        const statusEl = document.getElementById('pin-status-text');
+        const autoWrap = document.getElementById('pin-autolock-wrap');
+        const autoChk = document.getElementById('opt-lock-on-hide');
+        const setupBtn = document.getElementById('btn-pin-setup');
+        const lockNowBtn = document.getElementById('btn-pin-lock-now');
+        const removeBtn = document.getElementById('btn-pin-remove');
+        const headerLockBtn = document.getElementById('btn-lock-app');
+
+        if (statusEl) statusEl.textContent = enabled ? 'Active (Private to you)' : 'Off';
+        if (autoWrap) autoWrap.classList.toggle('hidden', !enabled);
+        if (autoChk) autoChk.checked = privacyConfig.lockOnHide !== false;
+        if (setupBtn) setupBtn.textContent = enabled ? 'Change PIN' : 'Set 4-Digit PIN';
+        if (lockNowBtn) lockNowBtn.classList.toggle('hidden', !enabled);
+        if (removeBtn) removeBtn.classList.toggle('hidden', !enabled);
+        if (headerLockBtn) headerLockBtn.classList.toggle('hidden', !enabled);
+      }
+
+      function renderLockDots() {
+        const dotsWrap = document.getElementById('lock-pin-dots');
+        if (!dotsWrap) return;
+        const dots = dotsWrap.querySelectorAll('span');
+        dots.forEach((dot, idx) => {
+          const filled = idx < lockEntry.length;
+          dot.style.backgroundColor = filled ? 'var(--primary)' : 'transparent';
+          dot.style.borderColor = filled ? 'var(--primary)' : 'var(--border)';
+        });
+      }
+
+      function lockApp() {
+        if (!hasPinEnabled()) return;
+        lockEntry = '';
+        renderLockDots();
+        const err = document.getElementById('lock-pin-error');
+        if (err) err.classList.add('hidden');
+        document.getElementById('presets-modal').classList.add('hidden');
+        const ov = document.getElementById('privacy-lock-overlay');
+        if (ov) ov.classList.remove('hidden');
+      }
+
+      function unlockApp() {
+        lockEntry = '';
+        renderLockDots();
+        const ov = document.getElementById('privacy-lock-overlay');
+        if (ov) ov.classList.add('hidden');
+      }
+
+      function handleLockKey(k) {
+        const err = document.getElementById('lock-pin-error');
+        if (err) err.classList.add('hidden');
+        if (k === 'clear') {
+          lockEntry = '';
+          renderLockDots();
+          return;
+        }
+        if (k === 'back') {
+          lockEntry = lockEntry.slice(0, -1);
+          renderLockDots();
+          return;
+        }
+        if (!/^[0-9]$/.test(k) || lockEntry.length >= 4) return;
+        lockEntry += k;
+        renderLockDots();
+        if (lockEntry.length === 4) {
+          const candidate = hashPin(lockEntry, privacyConfig.salt);
+          if (candidate === privacyConfig.hash) {
+            playChime('check');
+            unlockApp();
+          } else {
+            vibratePhone([100, 60, 100]);
+            if (err) err.classList.remove('hidden');
+            setTimeout(() => { lockEntry = ''; renderLockDots(); }, 280);
+          }
+        }
+      }
+
+      function closePinModal() {
+        const m = document.getElementById('pin-modal');
+        if (m) m.classList.add('hidden');
+      }
+
+      const lockKeypad = document.getElementById('lock-keypad');
+      if (lockKeypad) {
+        lockKeypad.addEventListener('click', e => {
+          const btn = e.target.closest('[data-pin-key]');
+          if (btn) handleLockKey(btn.dataset.pinKey);
+        });
+      }
+
+      const headerLockBtnEl = document.getElementById('btn-lock-app');
+      if (headerLockBtnEl) headerLockBtnEl.addEventListener('click', lockApp);
+
+      const pinLockNowEl = document.getElementById('btn-pin-lock-now');
+      if (pinLockNowEl) pinLockNowEl.addEventListener('click', lockApp);
+
+      const pinSetupEl = document.getElementById('btn-pin-setup');
+      if (pinSetupEl) {
+        pinSetupEl.addEventListener('click', () => {
+          document.getElementById('pin-new').value = '';
+          document.getElementById('pin-confirm').value = '';
+          document.getElementById('pin-form-error').classList.add('hidden');
+          document.getElementById('pin-modal-heading').textContent = hasPinEnabled() ? 'Change Private 4-Digit PIN' : 'Set Private 4-Digit PIN';
+          document.getElementById('pin-modal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('pin-new').focus(), 20);
+        });
+      }
+
+      const pinRemoveEl = document.getElementById('btn-pin-remove');
+      if (pinRemoveEl) {
+        pinRemoveEl.addEventListener('click', () => {
+          if (!confirm('Remove your private PIN lock on this device?')) return;
+          privacyConfig = { hash: '', salt: '', lockOnHide: true };
+          try { localStorage.removeItem(PRIVACY_KEY); } catch (e) {}
+          syncPrivacyUI();
+          showToast('Private PIN lock removed.');
+        });
+      }
+
+      const optLockOnHideEl = document.getElementById('opt-lock-on-hide');
+      if (optLockOnHideEl) {
+        optLockOnHideEl.addEventListener('change', () => {
+          privacyConfig.lockOnHide = optLockOnHideEl.checked;
+          savePrivacyConfig();
+          showToast(privacyConfig.lockOnHide ? 'App will auto-lock when you leave it.' : 'Auto-lock paused (use 🔒 button to lock manually).');
+        });
+      }
+
+      const pinModalClose = document.getElementById('pin-modal-close');
+      if (pinModalClose) pinModalClose.addEventListener('click', closePinModal);
+      const pinModalCancel = document.getElementById('pin-modal-cancel');
+      if (pinModalCancel) pinModalCancel.addEventListener('click', closePinModal);
+      const pinModalEl = document.getElementById('pin-modal');
+      if (pinModalEl) pinModalEl.addEventListener('click', e => { if (e.target.id === 'pin-modal') closePinModal(); });
+
+      const pinFormEl = document.getElementById('pin-form');
+      if (pinFormEl) {
+        pinFormEl.addEventListener('submit', e => {
+          e.preventDefault();
+          const p1 = document.getElementById('pin-new').value.trim();
+          const p2 = document.getElementById('pin-confirm').value.trim();
+          const errEl = document.getElementById('pin-form-error');
+          if (!/^[0-9]{4}$/.test(p1)) {
+            errEl.textContent = 'Please enter exactly 4 digits (0–9).';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (p1 !== p2) {
+            errEl.textContent = 'PINs do not match — try again.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const salt = uid('salt') + '_' + Date.now();
+          privacyConfig = { hash: hashPin(p1, salt), salt, lockOnHide: privacyConfig.lockOnHide !== false };
+          savePrivacyConfig();
+          closePinModal();
+          syncPrivacyUI();
+          playChime('check');
+          showToast('Private 4-digit PIN saved on this device!');
+        });
+      }
+
+      function wipeAllLocalData() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(PRIVACY_KEY);
+        } catch (e) {}
+        window.location.reload();
+      }
+
+      const btnWipeData = document.getElementById('btn-wipe-data');
+      if (btnWipeData) {
+        btnWipeData.addEventListener('click', () => {
+          if (confirm('Erase all your private tasks, appointments, birthdays, brain dumps, and PIN from this device? This cannot be undone.')) {
+            wipeAllLocalData();
+          }
+        });
+      }
+
+      const btnForgotPinWipe = document.getElementById('btn-forgot-pin-wipe');
+      if (btnForgotPinWipe) {
+        btnForgotPinWipe.addEventListener('click', () => {
+          if (confirm('Forgot your PIN? To keep your data private, resetting the PIN will also erase all saved local schedule data on this device. Continue?')) {
+            wipeAllLocalData();
+          }
+        });
+      }
+
+      const btnExportBackup = document.getElementById('btn-export-backup');
+      if (btnExportBackup) {
+        btnExportBackup.addEventListener('click', () => {
+          try {
+            const payload = {
+              app: 'DailyLivingSchedule',
+              version: 1,
+              exportedAt: new Date().toISOString(),
+              privateNotice: 'Personal local backup — keep private.',
+              data: state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `daily-living-private-backup-${toDateKey(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Private backup saved to your downloads!');
+          } catch (e) {
+            showToast('Could not export backup.');
+          }
+        });
+      }
+
+      const btnImportBackup = document.getElementById('btn-import-backup');
+      const backupFileInput = document.getElementById('backup-file-input');
+      if (btnImportBackup && backupFileInput) {
+        btnImportBackup.addEventListener('click', () => {
+          backupFileInput.value = '';
+          backupFileInput.click();
+        });
+        backupFileInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const restored = parsed && parsed.data && Array.isArray(parsed.data.blocks) ? parsed.data : (parsed && Array.isArray(parsed.blocks) ? parsed : null);
+              if (!restored) {
+                showToast('That file is not a valid Daily Living backup.');
+                return;
+              }
+              state = Object.assign(loadState(), restored);
+              saveState();
+              initCalendarImportUI();
+              renderAll();
+              document.getElementById('presets-modal').classList.add('hidden');
+              playChime('check');
+              showToast('Private backup restored on this device!');
+            } catch (err) {
+              showToast('Could not read that backup file.');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
       document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          if (hasPinEnabled() && privacyConfig.lockOnHide !== false) {
+            lockApp();
+          }
+          return;
+        }
         if (document.visibilityState === 'visible') {
           const didReset = checkNewDayReset(true);
           renderHeader();
@@ -3979,7 +4613,13 @@
 
       window.addEventListener('resize', renderMobileNavigation);
       window.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); closeApptModal(); document.getElementById('presets-modal').classList.add('hidden'); }
+        const lockOv = document.getElementById('privacy-lock-overlay');
+        if (lockOv && !lockOv.classList.contains('hidden')) {
+          if (/^[0-9]$/.test(e.key)) handleLockKey(e.key);
+          else if (e.key === 'Backspace') handleLockKey('back');
+          return;
+        }
+        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); closeApptModal(); closePinModal(); document.getElementById('presets-modal').classList.add('hidden'); }
       });
 
       const optCalAuto = document.getElementById('opt-cal-autosync');
@@ -4020,6 +4660,8 @@
       }
 
       populateStartSelect();
+      syncPrivacyUI();
+      if (hasPinEnabled()) lockApp();
       renderAll();
       if (autoResetOnLoad) {
         saveState();
