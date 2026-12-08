@@ -35,7 +35,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
+      :root:not([data-theme]) {
         --background: #0b1120;
         --card: #111827;
         --card-border: #1f2937;
@@ -58,6 +58,7 @@
 
     :root[data-theme="dark"] {
       --background: #0b1120;
+      --bg-glow: radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.10), transparent 55%);
       --card: #111827;
       --card-border: #1f2937;
       --border: #263143;
@@ -76,6 +77,174 @@
       --chart-5: #a78bfa;
     }
 
+    :root[data-theme="cozy"] {
+      --background: #f6efe4;
+      --bg-glow: radial-gradient(circle at 85% 0%, rgba(217, 119, 6, 0.11), transparent 55%);
+      --card: #fffdf8;
+      --card-border: #e7dac6;
+      --border: #e5d7c1;
+      --foreground: #2e241b;
+      --muted-foreground: #7a6857;
+      --placeholder: #a49380;
+      --primary: #c2652a;
+      --primary-foreground: #ffffff;
+      --success: #3f7d4c;
+      --warning: #c9831a;
+      --error: #c2413b;
+      --chart-1: #c2652a;
+      --chart-2: #3b8577;
+      --chart-3: #c9831a;
+      --chart-4: #4d8a55;
+      --chart-5: #8b5ea3;
+    }
+
+    :root[data-theme="sage"] {
+      --background: #eaf3ec;
+      --bg-glow: radial-gradient(circle at 20% 0%, rgba(22, 163, 74, 0.10), transparent 55%);
+      --card: #f9fcf9;
+      --card-border: #cde0d1;
+      --border: #c8ddc9;
+      --foreground: #15291d;
+      --muted-foreground: #4f6f5b;
+      --placeholder: #7c9b87;
+      --primary: #2d7a53;
+      --primary-foreground: #ffffff;
+      --success: #168049;
+      --warning: #c88516;
+      --error: #c73e3e;
+      --chart-1: #2d7a53;
+      --chart-2: #0f8b8d;
+      --chart-3: #c88516;
+      --chart-4: #4d9a3e;
+      --chart-5: #725ac1;
+    }
+
+    :root[data-theme="lavender"] {
+      --background: #f2eefb;
+      --bg-glow: radial-gradient(circle at 80% 0%, rgba(124, 58, 237, 0.10), transparent 55%);
+      --card: #fcfbff;
+      --card-border: #ddd4f3;
+      --border: #d9cff0;
+      --foreground: #23193b;
+      --muted-foreground: #665889;
+      --placeholder: #9386b4;
+      --primary: #7c3aed;
+      --primary-foreground: #ffffff;
+      --success: #18925a;
+      --warning: #d97706;
+      --error: #dc2658;
+      --chart-1: #7c3aed;
+      --chart-2: #0ea5a4;
+      --chart-3: #d97706;
+      --chart-4: #18925a;
+      --chart-5: #c026d3;
+    }
+
+    :root[data-theme="sunset"] {
+      --background: #fff2ea;
+      --bg-glow: radial-gradient(circle at 75% 0%, rgba(244, 63, 94, 0.11), transparent 55%);
+      --card: #fffcfa;
+      --card-border: #f3d5c3;
+      --border: #f0cfbc;
+      --foreground: #361e16;
+      --muted-foreground: #875b4c;
+      --placeholder: #b3897a;
+      --primary: #e14b4b;
+      --primary-foreground: #ffffff;
+      --success: #248a5b;
+      --warning: #d97706;
+      --error: #c81e45;
+      --chart-1: #e14b4b;
+      --chart-2: #0d9488;
+      --chart-3: #e0821d;
+      --chart-4: #248a5b;
+      --chart-5: #9333ea;
+    }
+
+    :root[data-theme="ocean"] {
+      --background: #e9f5f9;
+      --bg-glow: radial-gradient(circle at 18% 0%, rgba(2, 132, 199, 0.11), transparent 55%);
+      --card: #f8fdff;
+      --card-border: #c7e2ec;
+      --border: #c2dfe9;
+      --foreground: #0e2836;
+      --muted-foreground: #4c6f82;
+      --placeholder: #7a9db0;
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --success: #0f9668;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #16a34a;
+      --chart-5: #6366f1;
+    }
+
+    :root[data-theme="forest"] {
+      --background: #0b1612;
+      --bg-glow: radial-gradient(circle at 20% 0%, rgba(52, 211, 153, 0.12), transparent 55%);
+      --card: #12231d;
+      --card-border: #20382f;
+      --border: #254137;
+      --foreground: #e8f5ee;
+      --muted-foreground: #8fb4a2;
+      --placeholder: #5a7d6c;
+      --primary: #34d399;
+      --primary-foreground: #06281c;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #fb7185;
+      --chart-1: #34d399;
+      --chart-2: #2dd4bf;
+      --chart-3: #fbbf24;
+      --chart-4: #86efac;
+      --chart-5: #c4b5fd;
+    }
+
+    :root[data-theme="cosmic"] {
+      --background: #120e24;
+      --bg-glow: radial-gradient(circle at 80% 0%, rgba(167, 139, 250, 0.16), transparent 55%);
+      --card: #1c1636;
+      --card-border: #2e2554;
+      --border: #362c61;
+      --foreground: #f4f0ff;
+      --muted-foreground: #a59bc9;
+      --placeholder: #716699;
+      --primary: #a78bfa;
+      --primary-foreground: #140b29;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #fb7185;
+      --chart-1: #a78bfa;
+      --chart-2: #38bdf8;
+      --chart-3: #fbbf24;
+      --chart-4: #34d399;
+      --chart-5: #f472b6;
+    }
+
+    :root[data-theme="amoled"] {
+      --background: #000000;
+      --bg-glow: none;
+      --card: #0c0c10;
+      --card-border: #1e1e26;
+      --border: #24242e;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #38bdf8;
+      --primary-foreground: #031926;
+      --success: #22c55e;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #2dd4bf;
+      --chart-3: #fbbf24;
+      --chart-4: #4ade80;
+      --chart-5: #c084fc;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -89,11 +258,14 @@
 
     body {
       background-color: var(--background);
+      background-image: var(--bg-glow, none);
+      background-attachment: fixed;
       color: var(--foreground);
       margin: 0;
       padding: env(safe-area-inset-top) 0 0 0;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms ease, color 220ms ease;
     }
 
     button, input, select, textarea {
@@ -501,6 +673,147 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .toast-in { animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Tactile Interactive Feedback */
+    .btn-primary, .btn-outline, .btn-ghost {
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .btn-primary:active, .btn-outline:active, .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    /* Theme Preview Cards */
+    .theme-card {
+      border: 1.5px solid var(--border);
+      background-color: var(--card);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: transform 130ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .theme-card:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+    .theme-card:active { transform: scale(0.97); }
+    .theme-card.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+    .theme-preview-chip {
+      width: 34px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.28);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .theme-preview-chip span {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+    }
+
+    /* Interactive Check-In Mood & Water Pills */
+    .vibe-btn {
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      border-radius: 9999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+    .vibe-btn:active { transform: scale(0.93); }
+    .vibe-btn.is-active {
+      background-color: color-mix(in srgb, var(--primary) 16%, var(--card));
+      border-color: var(--primary);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .pop-bounce { animation: popBounce 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Confetti Celebration Layer */
+    #confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+    @keyframes confettiBurst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.5);
+      }
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiBurst 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Interactive Breathing Circle */
+    .breath-orb {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, color-mix(in srgb, var(--primary) 34%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
+      border: 2px solid var(--primary);
+      transition: transform 3.8s ease-in-out, box-shadow 3.8s ease-in-out;
+    }
+    .breath-orb.is-expanded {
+      transform: scale(1.22);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    /* Spinner Highlight */
+    @keyframes pickPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pick-slot-card {
+      border: 2px solid color-mix(in srgb, var(--primary) 50%, var(--border));
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .pick-slot-card.is-winner {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 12%, var(--card));
+      animation: pickPulse 380ms ease;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[var(--background)] text-[var(--foreground)] pb-20 lg:pb-6">
@@ -551,9 +864,10 @@
             <span aria-hidden="true">🔒</span>
           </button>
 
-          <button id="btn-theme" type="button" title="Toggle light/dark theme"
-            class="btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center justify-center">
-            <span id="theme-icon" aria-hidden="true">🌙</span>
+          <button id="btn-theme" type="button" title="Switch Theme & Colors"
+            class="btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center gap-1 justify-center">
+            <span id="theme-icon" aria-hidden="true">🎨</span>
+            <span class="hidden sm:inline">Themes</span>
           </button>
 
           <button id="btn-alerts-header" type="button" title="Notification settings"
@@ -584,6 +898,19 @@
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span>
           <span>Now</span>
+        </button>
+
+        <button id="btn-focus-mode" type="button" title="Distraction-free Focus Mode for your current task"
+          class="btn-primary shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+          <span aria-hidden="true">🎯</span>
+          <span>Focus Now</span>
+        </button>
+
+        <button id="btn-pick-next" type="button" title="Stuck choosing? Let the spinner pick one task for you!"
+          class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+          style="border-color: color-mix(in srgb, var(--chart-5) 50%, var(--border)); color: var(--chart-5);">
+          <span aria-hidden="true">🎲</span>
+          <span>Pick Next</span>
         </button>
 
         <button id="btn-edit-all" type="button" title="Edit, add, or remove any tasks in your daily schedule"
@@ -627,6 +954,35 @@
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
           Day Modes / Reset
         </button>
+      </div>
+
+      <!-- Interactive Daily Check-In Strip (Vibe, Water & Wins) -->
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pt-1">
+        <div id="vibe-picker" class="flex items-center gap-1 shrink-0" aria-label="Today's Energy Check-In">
+          <span class="text-xs text-[var(--muted-foreground)] font-medium shrink-0">Vibe:</span>
+          <button type="button" data-vibe="energized" class="vibe-btn shrink-0" title="Energized">⚡<span class="hidden sm:inline"> High</span></button>
+          <button type="button" data-vibe="steady" class="vibe-btn shrink-0" title="Steady">🙂<span class="hidden sm:inline"> Steady</span></button>
+          <button type="button" data-vibe="foggy" class="vibe-btn shrink-0" title="Foggy">☁️<span class="hidden sm:inline"> Foggy</span></button>
+          <button type="button" data-vibe="low" class="vibe-btn shrink-0" title="Low Battery">🪫<span class="hidden sm:inline"> Low</span></button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--background)] overflow-hidden">
+            <button id="btn-water-add" type="button" title="Tap to log a glass of water!"
+              class="px-2.5 py-1 text-xs font-semibold cursor-pointer inline-flex items-center gap-1" style="color: var(--chart-2);">
+              <span aria-hidden="true">💧</span>
+              <span id="water-count-label" class="font-mono tabular-nums">0/8</span>
+            </button>
+            <button id="btn-water-sub" type="button" title="Undo 1 glass"
+              class="px-2 py-1 text-xs text-[var(--muted-foreground)] border-l border-[var(--border)] cursor-pointer">−</button>
+          </div>
+
+          <button id="btn-wins-pill" type="button" title="View your wins & daily streak"
+            class="vibe-btn shrink-0 font-mono tabular-nums" style="border-color: color-mix(in srgb, var(--warning) 50%, var(--border));">
+            <span aria-hidden="true">⭐</span>
+            <span id="wins-count-label">0 wins</span>
+          </button>
+        </div>
       </div>
 
       <!-- Category Filter Pills -->
@@ -700,15 +1056,16 @@
 
           <section class="surface-card rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Task Timer</h2>
+              <h2 id="timer-card-heading" class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Task Timer</h2>
               <div class="flex items-center gap-1">
                 <button type="button" data-tpreset="2" class="tpreset btn-outline rounded-lg px-2 py-1 text-xs font-mono cursor-pointer">2m</button>
                 <button type="button" data-tpreset="5" class="tpreset btn-outline rounded-lg px-2 py-1 text-xs font-mono cursor-pointer">5m</button>
                 <button type="button" data-tpreset="15" class="tpreset btn-outline rounded-lg px-2 py-1 text-xs font-mono cursor-pointer">15m</button>
                 <button type="button" data-tpreset="30" class="tpreset btn-outline rounded-lg px-2 py-1 text-xs font-mono cursor-pointer">30m</button>
+                <button id="btn-breathe-toggle" type="button" title="1-Minute Calm Box Breathing" class="btn-outline rounded-lg px-2 py-1 text-xs cursor-pointer" style="border-color: color-mix(in srgb, var(--chart-2) 50%, var(--border)); color: var(--chart-2);">🌬️</button>
               </div>
             </div>
-            <div class="flex items-center gap-3.5">
+            <div id="timer-mode-wrap" class="flex items-center gap-3.5">
               <div class="relative w-20 h-20 shrink-0">
                 <svg class="w-20 h-20" viewBox="0 0 100 100" aria-hidden="true">
                   <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border)" stroke-width="7"></circle>
@@ -729,6 +1086,22 @@
                 <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
                   <button id="btn-timer-plus5" type="button" class="btn-ghost rounded-lg px-2 py-1 text-xs cursor-pointer">+5m</button>
                   <span id="timer-eta" class="font-mono tabular-nums truncate"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="breathe-mode-wrap" class="hidden flex items-center gap-4 py-1">
+              <div class="shrink-0 flex items-center justify-center" style="width: 104px; height: 104px;">
+                <div id="breath-orb" class="breath-orb">
+                  <span id="breath-phase-label" class="text-xs font-semibold">Ready</span>
+                  <span id="breath-count-label" class="text-sm font-mono font-semibold tabular-nums">4s</span>
+                </div>
+              </div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <div class="text-xs text-[var(--muted-foreground)]">Calm 4-4-4-4 box breathing to reset overwhelm.</div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-breath-start" type="button" class="flex-1 btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">Start Breathing</button>
+                  <button id="btn-breath-exit" type="button" class="btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">Timer</button>
                 </div>
               </div>
             </div>
@@ -968,18 +1341,21 @@
           </div>
 
           <div class="surface-subtle rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-medium">Theme</span>
-              <div class="flex items-center gap-1">
-                <button type="button" data-theme-set="auto" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Auto</button>
-                <button type="button" data-theme-set="light" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Light</button>
-                <button type="button" data-theme-set="dark" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Dark</button>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Visual Theme</span>
+                <span id="settings-active-theme-name" class="text-xs font-medium text-[var(--primary)]">Auto</span>
               </div>
+              <div id="settings-theme-grid" class="grid grid-cols-2 gap-2"></div>
             </div>
 
             <div class="space-y-2 pt-2 border-t border-[var(--border)]">
-              <div class="text-xs font-medium">Accent Color</div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium">Accent Color</span>
+                <span class="text-[var(--muted-foreground)]">Tap ✨ for theme default</span>
+              </div>
               <div id="accent-picker" class="flex items-center gap-2.5 flex-wrap">
+                <button type="button" data-accent="auto" class="accent-swatch text-xs" title="Match Active Theme" style="background: linear-gradient(135deg, var(--chart-1), var(--chart-5)); color: #fff;" aria-label="Match Theme">✨</button>
                 <button type="button" data-accent="blue" class="accent-swatch" title="Ocean Blue" style="background-color: #2563eb;" aria-label="Blue"></button>
                 <button type="button" data-accent="teal" class="accent-swatch" title="Calm Teal" style="background-color: #0d9488;" aria-label="Teal"></button>
                 <button type="button" data-accent="purple" class="accent-swatch" title="Soft Violet" style="background-color: #7c3aed;" aria-label="Purple"></button>
@@ -999,6 +1375,11 @@
             </div>
 
             <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-2 border-t border-[var(--border)]">
+              <span>🎉 Celebration confetti & milestone bursts</span>
+              <input id="opt-celebrations" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
               <span>Compact timeline spacing</span>
               <input id="opt-compact-view" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
             </label>
@@ -1488,6 +1869,136 @@
     </div>
   </div>
 
+  <!-- Confetti Celebration Layer -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Quick Theme & Color Studio Modal -->
+  <div id="quick-theme-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col shadow-xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="quick-theme-heading">
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="quick-theme-heading" class="text-base font-semibold">🎨 Choose Your Theme</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Tap any theme for instant live preview.</p>
+        </div>
+        <button id="quick-theme-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3.5">
+        <div id="quick-theme-grid" class="grid grid-cols-2 gap-2"></div>
+        <div class="surface-subtle rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-medium">Quick Accent Color</span>
+            <span class="text-[var(--muted-foreground)]">✨ = Theme default</span>
+          </div>
+          <div id="quick-accent-picker" class="flex items-center gap-2.5 flex-wrap">
+            <button type="button" data-accent="auto" class="accent-swatch text-xs" title="Match Active Theme" style="background: linear-gradient(135deg, var(--chart-1), var(--chart-5)); color: #fff;" aria-label="Match Theme">✨</button>
+            <button type="button" data-accent="blue" class="accent-swatch" title="Ocean Blue" style="background-color: #2563eb;" aria-label="Blue"></button>
+            <button type="button" data-accent="teal" class="accent-swatch" title="Calm Teal" style="background-color: #0d9488;" aria-label="Teal"></button>
+            <button type="button" data-accent="purple" class="accent-swatch" title="Soft Violet" style="background-color: #7c3aed;" aria-label="Purple"></button>
+            <button type="button" data-accent="rose" class="accent-swatch" title="Warm Rose" style="background-color: #e11d48;" aria-label="Rose"></button>
+            <button type="button" data-accent="emerald" class="accent-swatch" title="Forest Green" style="background-color: #16a34a;" aria-label="Emerald"></button>
+            <button type="button" data-accent="amber" class="accent-swatch" title="Golden Amber" style="background-color: #d97706;" aria-label="Amber"></button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-theme-more-settings" type="button" class="btn-ghost rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">More Look Settings →</button>
+          <button id="quick-theme-done" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distraction-Free Interactive Focus Mode Modal -->
+  <div id="focus-mode-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: color-mix(in srgb, var(--background) 96%, transparent);">
+    <div class="surface-card rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="focus-task-title">
+      <div class="flex items-center justify-between gap-2">
+        <span id="focus-cat-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold" style="background-color: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary);">🎯 Focus Mode</span>
+        <button id="focus-close" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">Exit Focus</button>
+      </div>
+
+      <div class="text-center space-y-1">
+        <h2 id="focus-task-title" class="text-base font-semibold leading-snug">Wake Up, Water & Meds</h2>
+        <div id="focus-task-time" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+
+      <div class="flex flex-col items-center gap-3 py-1">
+        <div class="relative" style="width: 148px; height: 148px;">
+          <svg width="148" height="148" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--border)" stroke-width="6"></circle>
+            <circle id="focus-timer-ring" class="ring-progress" cx="50" cy="50" r="42" fill="none"
+              stroke="var(--primary)" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="263.89" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="focus-timer-display" class="text-base font-mono font-semibold tabular-nums" style="font-size: 1.55rem;">15:00</span>
+            <span id="focus-timer-state" class="text-xs text-[var(--muted-foreground)]">Ready</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button id="focus-timer-toggle" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Start Timer</button>
+          <button id="focus-timer-plus5" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-medium cursor-pointer">+5m</button>
+          <button id="focus-timer-reset" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-medium cursor-pointer">Reset</button>
+        </div>
+      </div>
+
+      <div id="focus-steps-wrap" class="surface-subtle rounded-xl p-3 space-y-2"></div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="focus-mark-done" type="button" class="flex-1 rounded-xl py-2.5 px-3 text-xs font-semibold cursor-pointer" style="background-color: var(--success); color: var(--primary-foreground);">✓ Mark Task Done 🎉</button>
+        <button id="focus-next-task" type="button" class="btn-outline rounded-xl py-2.5 px-3 text-xs font-medium cursor-pointer">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive "Pick Next For Me" Spinner Modal -->
+  <div id="picker-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="picker-heading">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="picker-heading" class="text-base font-semibold">🎲 Pick Next For Me</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Stuck deciding? Spin for one tiny next step.</p>
+        </div>
+        <button id="picker-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl surface-subtle text-xs">
+        <button id="picker-src-tasks" type="button" class="btn-primary rounded-lg py-1.5 font-semibold cursor-pointer">Today's Tasks</button>
+        <button id="picker-src-dumps" type="button" class="btn-ghost rounded-lg py-1.5 font-semibold cursor-pointer">Brain Dump</button>
+      </div>
+
+      <div id="picker-slot" class="pick-slot-card space-y-1.5">
+        <div id="picker-slot-kicker" class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Ready to Spin</div>
+        <div id="picker-slot-title" class="text-base font-semibold">Tap Spin Below!</div>
+        <div id="picker-slot-sub" class="text-xs text-[var(--muted-foreground)]">Zero pressure — just try it for 5 minutes.</div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-picker-spin" type="button" class="flex-1 btn-primary rounded-xl py-2.5 px-3 text-xs font-semibold cursor-pointer">🎲 Spin!</button>
+        <button id="btn-picker-focus" type="button" class="hidden flex-1 rounded-xl py-2.5 px-3 text-xs font-semibold cursor-pointer" style="background-color: var(--success); color: var(--primary-foreground);">🎯 Focus 5m</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Daily Wins & Encouragement Modal -->
+  <div id="wins-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="wins-heading">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="wins-heading" class="text-base font-semibold">⭐ Today's Wins & Check-In</h3>
+        <button id="wins-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="wins-modal-body" class="space-y-3 text-xs"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-wins-celebrate" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">🎉 High-Five Myself</button>
+        <button id="wins-done" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Keep Going</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-wrap" class="fixed bottom-20 lg:bottom-4 right-3 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1500,8 +2011,9 @@
 
       const DEFAULT_PREFS = {
         userName: '',
-        accent: 'blue',
+        accent: 'auto',
         textSize: 'normal',
+        celebrations: true,
         reduceMotion: false,
         dayStartHour: 7,
         dayEndHour: 23,
@@ -1525,6 +2037,27 @@
         rose:    { light: '#e11d48', dark: '#fb7185' },
         emerald: { light: '#16a34a', dark: '#22c55e' },
         amber:   { light: '#d97706', dark: '#f59e0b' }
+      };
+
+      const THEME_CATALOG = [
+        { id: 'auto',     name: 'Auto',          tag: 'Matches device', icon: '🌗', isDark: null,  bg: 'linear-gradient(135deg, #f5f7fb 50%, #0b1120 50%)', accent: '#2563eb', meta: '#2563eb' },
+        { id: 'light',    name: 'Classic Sky',   tag: 'Crisp light',    icon: '☀️', isDark: false, bg: '#f5f7fb', accent: '#2563eb', meta: '#f5f7fb' },
+        { id: 'dark',     name: 'Midnight',      tag: 'Slate dark',     icon: '🌙', isDark: true,  bg: '#0b1120', accent: '#3b82f6', meta: '#0b1120' },
+        { id: 'cozy',     name: 'Cozy Cream',    tag: 'Warm paper',     icon: '☕', isDark: false, bg: '#f6efe4', accent: '#c2652a', meta: '#f6efe4' },
+        { id: 'sage',     name: 'Matcha Sage',   tag: 'Calm nature',    icon: '🍵', isDark: false, bg: '#eaf3ec', accent: '#2d7a53', meta: '#eaf3ec' },
+        { id: 'lavender', name: 'Lavender Mist', tag: 'Soft pastel',    icon: '💜', isDark: false, bg: '#f2eefb', accent: '#7c3aed', meta: '#f2eefb' },
+        { id: 'sunset',   name: 'Sunset Peach',  tag: 'Warm glow',      icon: '🌅', isDark: false, bg: '#fff2ea', accent: '#e14b4b', meta: '#fff2ea' },
+        { id: 'ocean',    name: 'Ocean Breeze',  tag: 'Coastal calm',   icon: '🌊', isDark: false, bg: '#e9f5f9', accent: '#0284c7', meta: '#e9f5f9' },
+        { id: 'forest',   name: 'Forest Night',  tag: 'Mossy dark',     icon: '🌲', isDark: true,  bg: '#0b1612', accent: '#34d399', meta: '#0b1612' },
+        { id: 'cosmic',   name: 'Cosmic Velvet', tag: 'Twilight dark',  icon: '🌌', isDark: true,  bg: '#120e24', accent: '#a78bfa', meta: '#120e24' },
+        { id: 'amoled',   name: 'Pure Black',    tag: 'OLED battery',   icon: '🖤', isDark: true,  bg: '#000000', accent: '#38bdf8', meta: '#000000' }
+      ];
+
+      const VIBE_INFO = {
+        energized: { icon: '⚡', label: 'Energized', msg: 'Awesome energy! Pick 1–2 bigger wins today and remember to hydrate.' },
+        steady:    { icon: '🙂', label: 'Steady',    msg: 'Steady pace wins the day — one small block at a time.' },
+        foggy:     { icon: '☁️', label: 'Foggy',     msg: 'Brain fog is totally okay. Try the 🎲 Pick Next spinner or a 5-min timer!' },
+        low:       { icon: '🪫', label: 'Low Battery', msg: 'Be gentle with yourself today. Meals, water & rest count as full wins.' }
       };
 
       const CATEGORIES = {
@@ -1681,11 +2214,17 @@
               parsed.eventTypeOverrides = (parsed.eventTypeOverrides && typeof parsed.eventTypeOverrides === 'object') ? parsed.eventTypeOverrides : {};
               parsed.eventTypeFilter = parsed.eventTypeFilter || 'all';
               parsed.calImport = Object.assign({ autoImport: true, count: parsed.importedEvents.length, lastImportedAt: 0 }, parsed.calImport || {});
+              parsed.checkIn = Object.assign({ mood: '', water: 0, daysVisited: 1, milestone50: false, milestone100: false }, parsed.checkIn || {});
               const prevDay = parsed.lastActiveDay || parsed.firedDay;
               if (prevDay && prevDay !== today) {
                 parsed.firedDay = today;
                 parsed.lastActiveDay = today;
                 parsed.firedAlerts = {};
+                parsed.checkIn.mood = '';
+                parsed.checkIn.water = 0;
+                parsed.checkIn.milestone50 = false;
+                parsed.checkIn.milestone100 = false;
+                parsed.checkIn.daysVisited = (Number(parsed.checkIn.daysVisited) || 1) + 1;
                 if (parsed.autoResetDaily) {
                   let hadAnyChecked = false;
                   parsed.blocks.forEach(b => {
@@ -1717,6 +2256,7 @@
           eventTypeOverrides: {},
           eventTypeFilter: 'all',
           calImport: { autoImport: true, count: 0, lastImportedAt: 0 },
+          checkIn: { mood: '', water: 0, daysVisited: 1, milestone50: false, milestone100: false },
           prefs: Object.assign({}, DEFAULT_PREFS),
           dumps: [
             { id: uid('d'), text: 'Refill prescription before Friday', done: false },
@@ -1857,28 +2397,83 @@
         queueNativeSync();
       }
 
+      function getCheckIn() {
+        if (!state.checkIn || typeof state.checkIn !== 'object') {
+          state.checkIn = { mood: '', water: 0, daysVisited: 1, milestone50: false, milestone100: false };
+        }
+        return state.checkIn;
+      }
+
+      function getTodayWinsCount() {
+        const doneTasks = (state.blocks || []).filter(b => b.done).length;
+        const doneSteps = (state.blocks || []).reduce((acc, b) => acc + (b.steps || []).filter(s => s.done).length, 0);
+        const doneDumps = (state.dumps || []).filter(d => d.done).length;
+        const waterBonus = Math.min(8, Number(getCheckIn().water) || 0);
+        return doneTasks + doneSteps + doneDumps + waterBonus;
+      }
+
+      function getThemeEntry(id) {
+        return THEME_CATALOG.find(t => t.id === id) || THEME_CATALOG[0];
+      }
+
+      function renderThemeGrids() {
+        const activeId = state.theme || 'auto';
+        const cardsHtml = THEME_CATALOG.map(t => {
+          const isAct = activeId === t.id;
+          return `
+            <button type="button" data-theme-set="${t.id}" class="theme-card ${isAct ? 'is-active' : ''}">
+              <div class="theme-preview-chip" style="background: ${t.bg};">
+                <span style="background-color: ${t.accent};"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold truncate">${t.icon} ${t.name}</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate" style="font-size: 0.7rem;">${t.tag}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        ['settings-theme-grid', 'quick-theme-grid'].forEach(gridId => {
+          const el = document.getElementById(gridId);
+          if (el) el.innerHTML = cardsHtml;
+        });
+        const nameEl = document.getElementById('settings-active-theme-name');
+        if (nameEl) {
+          const entry = getThemeEntry(activeId);
+          nameEl.textContent = `${entry.icon} ${entry.name}`;
+        }
+      }
+
       function applyTheme() {
         const root = document.documentElement;
         const prefs = getPrefs();
+        const themeId = state.theme || 'auto';
+        const entry = getThemeEntry(themeId);
         let isDark = false;
-        if (state.theme === 'dark') {
-          root.setAttribute('data-theme', 'dark');
-          document.getElementById('theme-icon').textContent = '☀️';
-          isDark = true;
-        } else if (state.theme === 'light') {
-          root.setAttribute('data-theme', 'light');
-          document.getElementById('theme-icon').textContent = '🌙';
-          isDark = false;
-        } else {
+
+        if (entry.id === 'auto') {
           root.removeAttribute('data-theme');
-          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.getElementById('theme-icon').textContent = prefersDark ? '☀️' : '🌙';
-          isDark = !!prefersDark;
+          isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } else {
+          root.setAttribute('data-theme', entry.id);
+          isDark = !!entry.isDark;
         }
 
-        // Accent color
-        const pal = ACCENT_PALETTES[prefs.accent] || ACCENT_PALETTES.blue;
-        root.style.setProperty('--primary', isDark ? pal.dark : pal.light);
+        const iconEl = document.getElementById('theme-icon');
+        if (iconEl) iconEl.textContent = entry.id === 'auto' ? (isDark ? '🌙' : '☀️') : entry.icon;
+
+        // Accent color: 'auto' lets the chosen theme's signature color shine
+        if (prefs.accent && prefs.accent !== 'auto' && ACCENT_PALETTES[prefs.accent]) {
+          const pal = ACCENT_PALETTES[prefs.accent];
+          root.style.setProperty('--primary', isDark ? pal.dark : pal.light);
+        } else {
+          root.style.removeProperty('--primary');
+        }
+
+        // Keep browser / mobile status bar color in sync with active theme
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', entry.id === 'auto' ? (isDark ? '#0b1120' : '#f5f7fb') : entry.meta);
+        }
 
         // Text size comfort
         const sizeMap = { normal: '14px', large: '15.5px', xl: '17px' };
@@ -1892,6 +2487,124 @@
         const eh = Math.max(sh + 8, Math.min(24, Number(prefs.dayEndHour) || 23));
         DAY_START_MIN = sh * 60;
         DAY_END_MIN = eh * 60;
+
+        renderThemeGrids();
+      }
+
+      function launchCelebration(originEl = null, count = 24) {
+        const prefs = getPrefs();
+        if (prefs.celebrations === false || prefs.reduceMotion) return;
+        const layer = document.getElementById('confetti-layer');
+        if (!layer) return;
+        let cx = window.innerWidth / 2;
+        let cy = window.innerHeight * 0.35;
+        if (originEl && typeof originEl.getBoundingClientRect === 'function') {
+          const r = originEl.getBoundingClientRect();
+          if (r.width || r.height) {
+            cx = r.left + r.width / 2;
+            cy = r.top + r.height / 2;
+          }
+        }
+        const cs = getComputedStyle(document.documentElement);
+        const colors = [
+          cs.getPropertyValue('--primary').trim() || '#2563eb',
+          cs.getPropertyValue('--success').trim() || '#16a34a',
+          cs.getPropertyValue('--warning').trim() || '#d97706',
+          cs.getPropertyValue('--chart-2').trim() || '#0d9488',
+          cs.getPropertyValue('--chart-5').trim() || '#7c3aed'
+        ];
+        const frag = document.createDocumentFragment();
+        const nodes = [];
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('span');
+          p.className = 'confetti-piece';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const dist = 55 + Math.random() * 115;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 28 + Math.random() * 65;
+          const rot = Math.round((Math.random() - 0.5) * 540) + 'deg';
+          p.style.left = cx + 'px';
+          p.style.top = cy + 'px';
+          p.style.backgroundColor = colors[i % colors.length];
+          p.style.borderRadius = i % 3 === 0 ? '9999px' : '2px';
+          p.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+          p.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+          p.style.setProperty('--rot', rot);
+          frag.appendChild(p);
+          nodes.push(p);
+        }
+        layer.appendChild(frag);
+        setTimeout(() => nodes.forEach(n => n.remove()), 920);
+      }
+
+      function playMicroSound(type = 'water') {
+        if (!state.notify.sound || getPrefs().chimeStyle === 'silent' || isInQuietHours()) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          if (type === 'water') {
+            osc.frequency.setValueAtTime(420, t);
+            osc.frequency.exponentialRampToValueAtTime(860, t + 0.11);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          } else if (type === 'tick') {
+            osc.frequency.setValueAtTime(620, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.05, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+          } else {
+            osc.frequency.setValueAtTime(528, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.06, t + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+          }
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        } catch (e) {}
+      }
+
+      function checkProgressMilestones(originEl = null) {
+        const relevant = state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks;
+        const total = relevant.length;
+        if (!total) return;
+        const done = relevant.filter(b => b.done).length;
+        const pct = Math.round((done / total) * 100);
+        const ci = getCheckIn();
+        if (pct >= 100 && !ci.milestone100) {
+          ci.milestone100 = true;
+          ci.milestone50 = true;
+          saveState();
+          launchCelebration(originEl, 42);
+          playChime('timer');
+          showToast('🎉 100% done for today! You crushed it — time for guilt-free rest!');
+        } else if (pct >= 50 && !ci.milestone50) {
+          ci.milestone50 = true;
+          saveState();
+          launchCelebration(originEl, 26);
+          showToast('✨ Halfway through today\'s schedule! Keep up the gentle momentum.');
+        }
+      }
+
+      function renderCheckInBar() {
+        const ci = getCheckIn();
+        document.querySelectorAll('#vibe-picker .vibe-btn').forEach(btn => {
+          btn.classList.toggle('is-active', ci.mood === btn.dataset.vibe);
+        });
+        const wEl = document.getElementById('water-count-label');
+        if (wEl) wEl.textContent = `${ci.water || 0}/8`;
+        const winsEl = document.getElementById('wins-count-label');
+        if (winsEl) {
+          const w = getTodayWinsCount();
+          winsEl.textContent = `${w} ${w === 1 ? 'win' : 'wins'}`;
+        }
       }
 
       function isInQuietHours() {
@@ -2263,6 +2976,12 @@
           state.firedDay = today;
           state.lastActiveDay = today;
           state.firedAlerts = {};
+          const ci = getCheckIn();
+          ci.mood = '';
+          ci.water = 0;
+          ci.milestone50 = false;
+          ci.milestone100 = false;
+          ci.daysVisited = (Number(ci.daysVisited) || 1) + 1;
           let hadAnyChecked = false;
           if (state.autoResetDaily !== false) {
             state.blocks.forEach(b => {
@@ -3444,7 +4163,8 @@
               <button type="button" data-insp-action="toggle" data-insp-block="${block.id}"
                 class="flex-1 rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer ${block.done ? 'btn-outline' : ''}"
                 style="${block.done ? '' : 'background-color: var(--success); color: var(--primary-foreground);'}">${block.done ? 'Undo Done' : 'Mark Done'}</button>
-              <button type="button" data-insp-action="timer" data-insp-block="${block.id}" class="btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">Start ${block.duration}m Timer</button>
+              <button type="button" data-insp-action="focus" data-insp-block="${block.id}" class="btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">🎯 Focus</button>
+              <button type="button" data-insp-action="timer" data-insp-block="${block.id}" class="btn-outline rounded-xl py-2 px-2.5 text-xs font-medium cursor-pointer">${block.duration}m Timer</button>
             </div>
 
             <div class="flex items-center justify-between gap-1.5 text-xs">
@@ -3560,16 +4280,34 @@
       function renderTimer() {
         const txt = fmtSec(timer.remaining);
         document.getElementById('timer-display').textContent = txt;
-        document.getElementById('timer-state').textContent = timer.remaining === 0 ? 'Done!' : timer.running ? 'Running' : 'Ready';
-        document.getElementById('btn-timer-start').textContent = timer.running ? 'Pause' : (timer.remaining < timer.total && timer.remaining > 0 ? 'Resume' : 'Start');
+        const stText = timer.remaining === 0 ? 'Done!' : timer.running ? 'Running' : 'Ready';
+        document.getElementById('timer-state').textContent = stText;
+        const btnTxt = timer.running ? 'Pause' : (timer.remaining < timer.total && timer.remaining > 0 ? 'Resume' : 'Start');
+        document.getElementById('btn-timer-start').textContent = btnTxt;
 
+        const dashOff = 263.89 * (1 - (timer.total > 0 ? timer.remaining / timer.total : 0));
+        const ringColor = timer.remaining === 0 ? 'var(--success)' : 'var(--primary)';
         const ring = document.getElementById('timer-ring');
-        ring.style.strokeDashoffset = 263.89 * (1 - (timer.total > 0 ? timer.remaining / timer.total : 0));
-        ring.style.stroke = timer.remaining === 0 ? 'var(--success)' : 'var(--primary)';
+        ring.style.strokeDashoffset = dashOff;
+        ring.style.stroke = ringColor;
+
+        const fDisp = document.getElementById('focus-timer-display');
+        if (fDisp) {
+          fDisp.textContent = txt;
+          const fSt = document.getElementById('focus-timer-state');
+          if (fSt) fSt.textContent = stText;
+          const fBtn = document.getElementById('focus-timer-toggle');
+          if (fBtn) fBtn.textContent = timer.running ? 'Pause' : (timer.remaining < timer.total && timer.remaining > 0 ? 'Resume' : 'Start Timer');
+          const fRing = document.getElementById('focus-timer-ring');
+          if (fRing) {
+            fRing.style.strokeDashoffset = dashOff;
+            fRing.style.stroke = ringColor;
+          }
+        }
 
         const end = new Date(Date.now() + timer.remaining * 1000);
         document.getElementById('timer-eta').textContent = timer.remaining > 0
-          ? 'Ends ' + end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+          ? 'Ends ' + formatTime(end.getHours() * 60 + end.getMinutes())
           : 'Finished!';
         document.getElementById('mtab-now-label').textContent = timer.running ? txt : 'Now';
       }
@@ -3595,7 +4333,8 @@
               stopTimer();
               playChime('timer');
               vibratePhone([200, 100, 200]);
-              showToast('Timer done! Take a breath — you did great.');
+              launchCelebration(null, 30);
+              showToast('🎉 Timer done! Take a breath — you did great.');
               if (!NativeNotif) {
                 showSystemNotification('Timer Finished!', 'Nice job! Ready for a breather or your next task.', 'timer-done');
               }
@@ -3615,12 +4354,15 @@
       function renderAll() {
         applyTheme();
         renderHeader();
+        renderCheckInBar();
         renderActiveScheduleView();
         renderInspector();
         renderAlertsPanel();
         renderDumps();
         renderTimer();
         renderMobileNavigation();
+        const fm = document.getElementById('focus-mode-modal');
+        if (fm && !fm.classList.contains('hidden')) renderFocusMode();
       }
 
       function scrollToNow(smooth = true) {
@@ -3630,13 +4372,270 @@
         scroller.scrollTo({ top: (targetMin - DAY_START_MIN) * pxPerMin(), behavior: smooth ? 'smooth' : 'auto' });
       }
 
-      function toggleBlockDone(id) {
+      function toggleBlockDone(id, originEl = null) {
         const b = state.blocks.find(x => x.id === id);
         if (!b) return;
         b.done = !b.done;
-        if (b.done) { b.steps.forEach(s => s.done = true); playChime('check'); }
+        if (b.done) {
+          b.steps.forEach(s => s.done = true);
+          playChime('check');
+          launchCelebration(originEl, 22);
+        }
         saveState();
         renderAll();
+        if (b.done) checkProgressMilestones(originEl);
+      }
+
+      // ---- Interactive Focus Mode ----
+      let focusBlockId = null;
+
+      function pickFocusTargetBlock(preferredId = null) {
+        if (preferredId) {
+          const found = state.blocks.find(b => b.id === preferredId);
+          if (found) return found;
+        }
+        const sel = getSelectedBlock();
+        if (sel && !sel.done) return sel;
+        const nm = nowMinutes();
+        const relevant = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks)
+          .slice().sort((a, b) => a.startMin - b.startMin);
+        return relevant.find(b => !b.done && b.startMin + b.duration > nm) || relevant.find(b => !b.done) || relevant[0] || null;
+      }
+
+      function renderFocusMode() {
+        const block = state.blocks.find(b => b.id === focusBlockId) || pickFocusTargetBlock();
+        const modal = document.getElementById('focus-mode-modal');
+        if (!block) {
+          if (modal) modal.classList.add('hidden');
+          showToast('Add a task first to use Focus Mode!');
+          return;
+        }
+        focusBlockId = block.id;
+        const cat = CATEGORIES[block.category] || CATEGORIES.care;
+        const pill = document.getElementById('focus-cat-pill');
+        if (pill) {
+          pill.textContent = `🎯 ${cat.label}`;
+          pill.style.backgroundColor = `color-mix(in srgb, var(${cat.colorVar}) 18%, transparent)`;
+          pill.style.color = `var(${cat.colorVar})`;
+        }
+        document.getElementById('focus-task-title').textContent = block.title;
+        document.getElementById('focus-task-time').textContent = `${formatTime(block.startMin)} – ${formatTime(block.startMin + block.duration)} (${formatDuration(block.duration)})`;
+        const doneBtn = document.getElementById('focus-mark-done');
+        if (doneBtn) {
+          doneBtn.textContent = block.done ? '✓ Completed! (Tap to Undo)' : '✓ Mark Task Done 🎉';
+        }
+        const stepsWrap = document.getElementById('focus-steps-wrap');
+        if (stepsWrap) {
+          if (block.steps && block.steps.length) {
+            const doneCount = block.steps.filter(s => s.done).length;
+            stepsWrap.innerHTML = `
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-medium">
+                <span>Tiny Steps</span>
+                <span class="font-mono">${doneCount}/${block.steps.length}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${block.steps.map(s => `
+                  <label class="flex items-center gap-2.5 text-xs cursor-pointer py-1">
+                    <input type="checkbox" data-focus-step="${s.id}" ${s.done ? 'checked' : ''} class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer shrink-0" />
+                    <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(s.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            `;
+          } else {
+            stepsWrap.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] text-center py-1">Just focus on this one thing — even 2 minutes counts!</div>`;
+          }
+        }
+        renderTimer();
+      }
+
+      function openFocusMode(preferredId = null, customTimerMin = null) {
+        const block = pickFocusTargetBlock(preferredId);
+        if (!block) {
+          showToast('No tasks yet — tap + Add to create one!');
+          return;
+        }
+        focusBlockId = block.id;
+        state.selectedBlockId = block.id;
+        if (customTimerMin) {
+          setTimer(customTimerMin, true);
+        } else if (!timer.running) {
+          setTimer(Math.min(30, Math.max(5, block.duration || 15)), false);
+        }
+        document.getElementById('focus-mode-modal').classList.remove('hidden');
+        renderFocusMode();
+      }
+
+      // ---- Interactive "Pick Next For Me" Spinner ----
+      let pickerSource = 'tasks';
+      let pickerWinner = null;
+      let pickerSpinning = false;
+
+      function setPickerSource(src) {
+        pickerSource = src === 'dumps' ? 'dumps' : 'tasks';
+        pickerWinner = null;
+        const bT = document.getElementById('picker-src-tasks');
+        const bD = document.getElementById('picker-src-dumps');
+        if (bT && bD) {
+          bT.classList.toggle('btn-primary', pickerSource === 'tasks');
+          bT.classList.toggle('btn-ghost', pickerSource !== 'tasks');
+          bD.classList.toggle('btn-primary', pickerSource === 'dumps');
+          bD.classList.toggle('btn-ghost', pickerSource !== 'dumps');
+        }
+        const slot = document.getElementById('picker-slot');
+        if (slot) slot.classList.remove('is-winner');
+        document.getElementById('picker-slot-kicker').textContent = pickerSource === 'tasks' ? 'Today\'s Unfinished Tasks' : 'Brain Dump Items';
+        document.getElementById('picker-slot-title').textContent = 'Tap Spin Below!';
+        document.getElementById('picker-slot-sub').textContent = 'Zero pressure — just try the pick for 5 minutes.';
+        document.getElementById('btn-picker-focus').classList.add('hidden');
+      }
+
+      function getPickerPool() {
+        if (pickerSource === 'dumps') {
+          return (state.dumps || []).filter(d => !d.done).map(d => ({ kind: 'dump', id: d.id, title: d.text, sub: 'From Brain Dump' }));
+        }
+        const list = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).filter(b => !b.done);
+        return list.map(b => ({ kind: 'task', id: b.id, title: b.title, sub: `${formatTime(b.startMin)} · ${formatDuration(b.duration)}` }));
+      }
+
+      function spinPicker() {
+        if (pickerSpinning) return;
+        const pool = getPickerPool();
+        const slot = document.getElementById('picker-slot');
+        if (!pool.length) {
+          document.getElementById('picker-slot-kicker').textContent = 'All Clear!';
+          document.getElementById('picker-slot-title').textContent = pickerSource === 'tasks' ? 'All tasks done for today! 🎉' : 'Brain Dump is empty!';
+          document.getElementById('picker-slot-sub').textContent = 'Take a guilt-free breather or switch tabs above.';
+          document.getElementById('btn-picker-focus').classList.add('hidden');
+          return;
+        }
+        pickerSpinning = true;
+        if (slot) slot.classList.remove('is-winner');
+        document.getElementById('btn-picker-focus').classList.add('hidden');
+        document.getElementById('picker-slot-kicker').textContent = 'Picking one tiny next step...';
+
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        const steps = getPrefs().reduceMotion ? 1 : 12;
+        let step = 0;
+
+        function tick() {
+          const item = step >= steps - 1 ? winner : pool[Math.floor(Math.random() * pool.length)];
+          document.getElementById('picker-slot-title').textContent = item.title;
+          document.getElementById('picker-slot-sub').textContent = item.sub;
+          if (step < steps - 1) {
+            playMicroSound('tick');
+            step++;
+            setTimeout(tick, 45 + step * 18);
+          } else {
+            pickerSpinning = false;
+            pickerWinner = winner;
+            document.getElementById('picker-slot-kicker').textContent = '✨ Your Pick';
+            if (slot) slot.classList.add('is-winner');
+            const focusBtn = document.getElementById('btn-picker-focus');
+            focusBtn.textContent = winner.kind === 'task' ? '🎯 Focus 5m Now' : '⏱ Start 5m Timer';
+            focusBtn.classList.remove('hidden');
+            playChime('check');
+            launchCelebration(slot, 18);
+          }
+        }
+        tick();
+      }
+
+      // ---- Interactive Guided Box Breathing ----
+      let breathInterval = null;
+      let breathStepIdx = 0;
+      let breathSecLeft = 4;
+      const BREATH_PHASES = [
+        { label: 'Breathe In', expanded: true },
+        { label: 'Hold',       expanded: true },
+        { label: 'Breathe Out',expanded: false },
+        { label: 'Hold',       expanded: false }
+      ];
+
+      function stopBreathing() {
+        if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+        const orb = document.getElementById('breath-orb');
+        if (orb) orb.classList.remove('is-expanded');
+        const pl = document.getElementById('breath-phase-label');
+        if (pl) pl.textContent = 'Ready';
+        const cl = document.getElementById('breath-count-label');
+        if (cl) cl.textContent = '4s';
+        const sb = document.getElementById('btn-breath-start');
+        if (sb) sb.textContent = 'Start Breathing';
+      }
+
+      function startBreathing() {
+        if (breathInterval) { stopBreathing(); return; }
+        breathStepIdx = 0;
+        breathSecLeft = 4;
+        const sb = document.getElementById('btn-breath-start');
+        if (sb) sb.textContent = 'Pause';
+        function applyPhase() {
+          const ph = BREATH_PHASES[breathStepIdx];
+          const orb = document.getElementById('breath-orb');
+          if (orb) orb.classList.toggle('is-expanded', ph.expanded);
+          document.getElementById('breath-phase-label').textContent = ph.label;
+          document.getElementById('breath-count-label').textContent = `${breathSecLeft}s`;
+        }
+        applyPhase();
+        playMicroSound('breath');
+        breathInterval = setInterval(() => {
+          breathSecLeft--;
+          if (breathSecLeft <= 0) {
+            breathStepIdx = (breathStepIdx + 1) % BREATH_PHASES.length;
+            breathSecLeft = 4;
+            playMicroSound('breath');
+          }
+          applyPhase();
+        }, 1000);
+      }
+
+      function toggleBreatheMode(showBreathe) {
+        const tWrap = document.getElementById('timer-mode-wrap');
+        const bWrap = document.getElementById('breathe-mode-wrap');
+        const head = document.getElementById('timer-card-heading');
+        if (!tWrap || !bWrap) return;
+        const openBreathe = typeof showBreathe === 'boolean' ? showBreathe : bWrap.classList.contains('hidden');
+        if (!openBreathe) stopBreathing();
+        tWrap.classList.toggle('hidden', openBreathe);
+        bWrap.classList.toggle('hidden', !openBreathe);
+        if (head) head.textContent = openBreathe ? '🌬️ Calm Reset' : 'Task Timer';
+      }
+
+      // ---- Interactive Daily Wins Summary Modal ----
+      function openWinsModal() {
+        const ci = getCheckIn();
+        const doneTasks = (state.blocks || []).filter(b => b.done).length;
+        const totalTasks = (state.blocks || []).length;
+        const doneSteps = (state.blocks || []).reduce((acc, b) => acc + (b.steps || []).filter(s => s.done).length, 0);
+        const doneDumps = (state.dumps || []).filter(d => d.done).length;
+        const water = Number(ci.water) || 0;
+        const wins = getTodayWinsCount();
+        const vibe = VIBE_INFO[ci.mood];
+        const body = document.getElementById('wins-modal-body');
+        if (body) {
+          body.innerHTML = `
+            <div class="grid grid-cols-2 gap-2">
+              <div class="surface-subtle rounded-xl p-3 text-center">
+                <div class="text-base font-mono font-semibold" style="color: var(--primary); font-size: 1.35rem;">⭐ ${wins}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Total Wins Today</div>
+              </div>
+              <div class="surface-subtle rounded-xl p-3 text-center">
+                <div class="text-base font-mono font-semibold" style="color: var(--success); font-size: 1.35rem;">📅 ${ci.daysVisited || 1}</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">${(ci.daysVisited || 1) === 1 ? 'Day Shown Up' : 'Days Shown Up'}</div>
+              </div>
+            </div>
+            <div class="surface-subtle rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between"><span>Tasks finished</span><span class="font-mono font-semibold">${doneTasks}/${totalTasks}</span></div>
+              <div class="flex items-center justify-between"><span>Tiny micro-steps checked</span><span class="font-mono font-semibold">${doneSteps}</span></div>
+              <div class="flex items-center justify-between"><span>Water glasses logged</span><span class="font-mono font-semibold">💧 ${water}/8</span></div>
+              <div class="flex items-center justify-between"><span>Brain Dump items cleared</span><span class="font-mono font-semibold">${doneDumps}</span></div>
+              <div class="flex items-center justify-between"><span>Today's vibe</span><span class="font-semibold">${vibe ? `${vibe.icon} ${vibe.label}` : 'Not set yet'}</span></div>
+            </div>
+            <p class="text-[var(--muted-foreground)]">${vibe ? vibe.msg : 'Every tiny checkmark counts — showing up is already a win!'}</p>
+          `;
+        }
+        document.getElementById('wins-modal').classList.remove('hidden');
       }
 
       function nudgeBlock(id, delta) {
@@ -3928,7 +4927,7 @@
           return;
         }
         const chk = e.target.closest('[data-check-block]');
-        if (chk) { e.stopPropagation(); toggleBlockDone(chk.dataset.checkBlock); return; }
+        if (chk) { e.stopPropagation(); toggleBlockDone(chk.dataset.checkBlock, chk); return; }
         const blockEl = e.target.closest('[data-block-id]');
         if (blockEl) {
           selectedApptId = null;
@@ -4074,7 +5073,8 @@
         const id = btn.dataset.inspBlock;
         const block = state.blocks.find(b => b.id === id);
         if (!block) return;
-        if (action === 'toggle') toggleBlockDone(id);
+        if (action === 'toggle') toggleBlockDone(id, btn);
+        else if (action === 'focus') openFocusMode(id);
         else if (action === 'edit') openBlockModal(block);
         else if (action === 'nudge') nudgeBlock(id, parseInt(btn.dataset.delta, 10));
         else if (action === 'timer') { setTimer(block.duration, true); showToast(`Started ${block.duration}m timer for ${block.title}.`); }
@@ -4099,11 +5099,14 @@
           if (!b) return;
           const step = b.steps.find(s => s.id === e.target.dataset.inspStep);
           if (!step) return;
+          const wasDone = b.done;
           step.done = e.target.checked;
           if (step.done) playChime('check');
           if (b.steps.length > 0) b.done = b.steps.every(s => s.done);
+          if (!wasDone && b.done) launchCelebration(e.target, 20);
           saveState();
           renderAll();
+          if (!wasDone && b.done) checkProgressMilestones(e.target);
         }
       });
 
@@ -4296,12 +5299,197 @@
       });
 
       document.getElementById('btn-theme').addEventListener('click', () => {
-        const currentlyDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
-          (!document.documentElement.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        state.theme = currentlyDark ? 'light' : 'dark';
+        renderThemeGrids();
+        syncSettingsUI();
+        document.getElementById('quick-theme-modal').classList.remove('hidden');
+      });
+
+      function selectThemeId(themeId) {
+        const entry = getThemeEntry(themeId);
+        state.theme = entry.id;
         saveState();
         applyTheme();
+        syncSettingsUI();
+        showToast(`${entry.icon} Switched to ${entry.name} theme!`);
+      }
+
+      ['quick-theme-grid', 'settings-theme-grid'].forEach(gridId => {
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
+        grid.addEventListener('click', e => {
+          const card = e.target.closest('[data-theme-set]');
+          if (!card) return;
+          selectThemeId(card.dataset.themeSet);
+        });
       });
+
+      const quickThemeModal = document.getElementById('quick-theme-modal');
+      const closeQuickTheme = () => quickThemeModal && quickThemeModal.classList.add('hidden');
+      document.getElementById('quick-theme-close').addEventListener('click', closeQuickTheme);
+      document.getElementById('quick-theme-done').addEventListener('click', closeQuickTheme);
+      quickThemeModal.addEventListener('click', e => { if (e.target.id === 'quick-theme-modal') closeQuickTheme(); });
+      document.getElementById('btn-theme-more-settings').addEventListener('click', () => {
+        closeQuickTheme();
+        switchSettingsTab('look');
+        syncSettingsUI();
+        document.getElementById('presets-modal').classList.remove('hidden');
+      });
+
+      const quickAccentPicker = document.getElementById('quick-accent-picker');
+      if (quickAccentPicker) {
+        quickAccentPicker.addEventListener('click', e => {
+          const sw = e.target.closest('.accent-swatch');
+          if (!sw || !sw.dataset.accent) return;
+          getPrefs().accent = sw.dataset.accent;
+          saveState();
+          applyTheme();
+          syncSettingsUI();
+        });
+      }
+
+      // ---- Focus Mode Listeners ----
+      document.getElementById('btn-focus-mode').addEventListener('click', () => openFocusMode());
+      const focusModal = document.getElementById('focus-mode-modal');
+      document.getElementById('focus-close').addEventListener('click', () => focusModal.classList.add('hidden'));
+      document.getElementById('focus-timer-toggle').addEventListener('click', () => { if (timer.running) stopTimer(); else startTimer(); });
+      document.getElementById('focus-timer-plus5').addEventListener('click', () => { timer.total += 300; timer.remaining += 300; renderTimer(); });
+      document.getElementById('focus-timer-reset').addEventListener('click', () => { stopTimer(); timer.remaining = timer.total; renderTimer(); });
+      document.getElementById('focus-steps-wrap').addEventListener('change', e => {
+        if (!e.target.dataset.focusStep) return;
+        const b = state.blocks.find(x => x.id === focusBlockId);
+        if (!b) return;
+        const step = (b.steps || []).find(s => s.id === e.target.dataset.focusStep);
+        if (!step) return;
+        const wasDone = b.done;
+        step.done = e.target.checked;
+        if (step.done) playChime('check');
+        if (b.steps.length > 0) b.done = b.steps.every(s => s.done);
+        if (!wasDone && b.done) launchCelebration(e.target, 24);
+        saveState();
+        renderAll();
+        if (!wasDone && b.done) checkProgressMilestones(e.target);
+      });
+      document.getElementById('focus-mark-done').addEventListener('click', e => {
+        if (!focusBlockId) return;
+        toggleBlockDone(focusBlockId, e.currentTarget);
+      });
+      document.getElementById('focus-next-task').addEventListener('click', () => {
+        const sorted = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks)
+          .slice().sort((a, b) => a.startMin - b.startMin);
+        const unfinished = sorted.filter(b => !b.done && b.id !== focusBlockId);
+        const next = unfinished[0] || sorted.find(b => b.id !== focusBlockId);
+        if (!next) {
+          showToast('You finished every task on the list! 🎉');
+          launchCelebration(null, 36);
+          return;
+        }
+        focusBlockId = next.id;
+        state.selectedBlockId = next.id;
+        stopTimer();
+        setTimer(Math.min(30, Math.max(5, next.duration || 15)), false);
+        renderAll();
+      });
+
+      // ---- Pick Next Spinner Listeners ----
+      const pickerModal = document.getElementById('picker-modal');
+      const closePicker = () => pickerModal && pickerModal.classList.add('hidden');
+      document.getElementById('btn-pick-next').addEventListener('click', () => {
+        setPickerSource('tasks');
+        pickerModal.classList.remove('hidden');
+        spinPicker();
+      });
+      document.getElementById('picker-close').addEventListener('click', closePicker);
+      pickerModal.addEventListener('click', e => { if (e.target.id === 'picker-modal') closePicker(); });
+      document.getElementById('picker-src-tasks').addEventListener('click', () => setPickerSource('tasks'));
+      document.getElementById('picker-src-dumps').addEventListener('click', () => setPickerSource('dumps'));
+      document.getElementById('btn-picker-spin').addEventListener('click', spinPicker);
+      document.getElementById('btn-picker-focus').addEventListener('click', () => {
+        if (!pickerWinner) return;
+        closePicker();
+        if (pickerWinner.kind === 'task') {
+          openFocusMode(pickerWinner.id, 5);
+        } else {
+          setTimer(5, true);
+          if (window.innerWidth < 1024) { mobileTab = 'now'; renderMobileNavigation(); }
+          showToast(`⏱ 5-min timer started for "${pickerWinner.title}"!`);
+        }
+      });
+
+      // ---- Interactive Daily Check-In (Vibe, Water, Wins) ----
+      const vibePickerEl = document.getElementById('vibe-picker');
+      if (vibePickerEl) {
+        vibePickerEl.addEventListener('click', e => {
+          const btn = e.target.closest('[data-vibe]');
+          if (!btn) return;
+          const v = btn.dataset.vibe;
+          const ci = getCheckIn();
+          ci.mood = ci.mood === v ? '' : v;
+          saveState();
+          renderCheckInBar();
+          if (ci.mood && VIBE_INFO[ci.mood]) {
+            const info = VIBE_INFO[ci.mood];
+            playMicroSound('tick');
+            if (ci.mood === 'low' && !state.lowBattery) {
+              showToast(`${info.icon} ${info.msg}`, () => {
+                state.lowBattery = true;
+                saveState();
+                renderAll();
+                showToast('Low-Spoon mode turned on — gentle essentials only.');
+              }, 'Low-Spoon On');
+            } else {
+              showToast(`${info.icon} ${info.msg}`);
+            }
+          }
+        });
+      }
+
+      const btnWaterAdd = document.getElementById('btn-water-add');
+      const btnWaterSub = document.getElementById('btn-water-sub');
+      if (btnWaterAdd) {
+        btnWaterAdd.addEventListener('click', () => {
+          const ci = getCheckIn();
+          ci.water = Math.min(16, (Number(ci.water) || 0) + 1);
+          saveState();
+          renderCheckInBar();
+          playMicroSound('water');
+          btnWaterAdd.classList.remove('pop-bounce');
+          void btnWaterAdd.offsetWidth;
+          btnWaterAdd.classList.add('pop-bounce');
+          if (ci.water === 8) {
+            launchCelebration(btnWaterAdd, 28);
+            playChime('check');
+            showToast('💧 8/8 water glasses! Hydration goal crushed!');
+          } else if (ci.water === 4) {
+            showToast('💧 Halfway to 8 glasses of water — nice!');
+          }
+        });
+      }
+      if (btnWaterSub) {
+        btnWaterSub.addEventListener('click', () => {
+          const ci = getCheckIn();
+          if ((Number(ci.water) || 0) <= 0) return;
+          ci.water = Math.max(0, (Number(ci.water) || 0) - 1);
+          saveState();
+          renderCheckInBar();
+        });
+      }
+
+      const winsModal = document.getElementById('wins-modal');
+      const closeWins = () => winsModal && winsModal.classList.add('hidden');
+      document.getElementById('btn-wins-pill').addEventListener('click', openWinsModal);
+      document.getElementById('wins-close').addEventListener('click', closeWins);
+      document.getElementById('wins-done').addEventListener('click', closeWins);
+      winsModal.addEventListener('click', e => { if (e.target.id === 'wins-modal') closeWins(); });
+      document.getElementById('btn-wins-celebrate').addEventListener('click', e => {
+        playChime('check');
+        launchCelebration(e.currentTarget, 34);
+        showToast('🙌 High-five! You\'re doing better than you think.');
+      });
+
+      // ---- Guided Box Breathing Listeners ----
+      document.getElementById('btn-breathe-toggle').addEventListener('click', () => toggleBreatheMode());
+      document.getElementById('btn-breath-start').addEventListener('click', startBreathing);
+      document.getElementById('btn-breath-exit').addEventListener('click', () => toggleBreatheMode(false));
 
       document.getElementById('btn-alerts-header').addEventListener('click', () => {
         if (window.innerWidth < 1024) { mobileTab = 'alerts'; renderMobileNavigation(); }
@@ -4501,19 +5689,17 @@
         // Tab 1: Look & Feel
         const nameEl = document.getElementById('opt-user-name');
         if (nameEl && document.activeElement !== nameEl) nameEl.value = prefs.userName || '';
-        document.querySelectorAll('.theme-set-btn').forEach(btn => {
-          const active = (state.theme || 'auto') === btn.dataset.themeSet;
-          btn.classList.toggle('btn-primary', active);
-          btn.classList.toggle('btn-outline', !active);
-        });
+        renderThemeGrids();
         document.querySelectorAll('.accent-swatch').forEach(sw => {
-          sw.classList.toggle('is-active', (prefs.accent || 'blue') === sw.dataset.accent);
+          sw.classList.toggle('is-active', (prefs.accent || 'auto') === sw.dataset.accent);
         });
         document.querySelectorAll('.textsize-btn').forEach(btn => {
           const active = (prefs.textSize || 'normal') === btn.dataset.textsize;
           btn.classList.toggle('btn-primary', active);
           btn.classList.toggle('btn-outline', !active);
         });
+        const celChk = document.getElementById('opt-celebrations');
+        if (celChk) celChk.checked = prefs.celebrations !== false;
         const compChk = document.getElementById('opt-compact-view');
         if (compChk) compChk.checked = !!state.compact;
         const motionChk = document.getElementById('opt-reduce-motion');
@@ -4802,6 +5988,20 @@
           saveState();
           renderAll();
           syncSettingsUI();
+        });
+      }
+
+      const optCelebrationsEl = document.getElementById('opt-celebrations');
+      if (optCelebrationsEl) {
+        optCelebrationsEl.addEventListener('change', () => {
+          getPrefs().celebrations = optCelebrationsEl.checked;
+          saveState();
+          if (optCelebrationsEl.checked) {
+            launchCelebration(optCelebrationsEl, 18);
+            showToast('🎉 Celebration confetti turned on!');
+          } else {
+            showToast('Celebration confetti turned off.');
+          }
         });
       }
 
@@ -5330,7 +6530,17 @@
           else if (e.key === 'Backspace') handleLockKey('back');
           return;
         }
-        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); closeApptModal(); closePinModal(); document.getElementById('presets-modal').classList.add('hidden'); }
+        if (e.key === 'Escape') {
+          closeBlockModal();
+          closeEditAllModal();
+          closeApptModal();
+          closePinModal();
+          closeQuickTheme();
+          closePicker();
+          closeWins();
+          if (focusModal) focusModal.classList.add('hidden');
+          document.getElementById('presets-modal').classList.add('hidden');
+        }
       });
 
       const optCalAuto = document.getElementById('opt-cal-autosync');
