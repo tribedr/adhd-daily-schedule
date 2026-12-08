@@ -128,7 +128,9 @@
     .justify-center { justify-content: center; }
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 
     .relative { position: relative; }
     .absolute { position: absolute; }
@@ -194,6 +196,8 @@
 
     .p-1 { padding: 0.25rem; }
     .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
     .p-3 { padding: 0.75rem; }
     .p-3\.5 { padding: 0.875rem; }
     .p-4 { padding: 1rem; }
@@ -216,6 +220,7 @@
     .pt-2 { padding-top: 0.5rem; }
     .pt-2\.5 { padding-top: 0.625rem; }
     .pt-3 { padding-top: 0.75rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
     .pb-20 { padding-bottom: 5rem; }
 
     .text-xs { font-size: 0.78rem; line-height: 1.1rem; }
@@ -283,6 +288,8 @@
       .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
       .sm\:w-18 { width: 4.5rem; }
       .sm\:w-28 { width: 7rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
     @media (min-width: 1024px) {
@@ -573,11 +580,17 @@
           <span id="low-battery-label">Low-Spoon</span>
         </button>
 
-        <button id="btn-export-ics-quick" type="button" title="Sync your daily schedule directly to your phone's Calendar app"
+        <button id="btn-export-ics-quick" type="button" title="Import appointments from your phone calendar INTO this app (won't flood your main calendar)"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5"
           style="border-color: color-mix(in srgb, var(--primary) 45%, var(--border));">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span id="cal-quick-label">Phone Calendar (.ics)</span>
+          <span id="cal-quick-label">Import Calendar</span>
+        </button>
+
+        <button id="btn-add-appt-quick" type="button" title="Add a dated appointment or reminder"
+          class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
+          style="border-color: color-mix(in srgb, var(--error) 45%, var(--border)); color: var(--error);">
+          <span>+ Appt</span>
         </button>
 
         <button id="btn-zoom" type="button"
@@ -598,24 +611,57 @@
     <!-- Main Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- Left: Visual Hourly Timeline -->
+      <!-- Left: Daily / Weekly / Monthly / Yearly Schedule Workspace -->
       <section id="view-schedule" class="lg:col-span-8 surface-card rounded-2xl overflow-hidden min-w-0">
-        <div class="px-3.5 sm:px-4 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-semibold shrink-0">7 AM – 11 PM</span>
-            <span id="active-now-banner" class="text-[var(--muted-foreground)] truncate"></span>
+        <!-- View Mode Switcher + Date Navigation -->
+        <div class="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Daily / Weekly / Monthly / Yearly Segmented Control -->
+            <div id="view-mode-switcher" class="grid grid-cols-4 gap-1 p-1 rounded-xl surface-subtle" style="min-width: 220px;">
+              <button type="button" data-vmode="daily" class="vmode-btn rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer">Daily</button>
+              <button type="button" data-vmode="weekly" class="vmode-btn rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer">Weekly</button>
+              <button type="button" data-vmode="monthly" class="vmode-btn rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer">Monthly</button>
+              <button type="button" data-vmode="yearly" class="vmode-btn rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer">Yearly</button>
+            </div>
+
+            <!-- Date Navigation -->
+            <div class="flex items-center gap-1.5">
+              <button id="btn-nav-prev" type="button" aria-label="Previous" class="btn-outline rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer">◀</button>
+              <button id="btn-nav-today" type="button" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer">Today</button>
+              <button id="btn-nav-next" type="button" aria-label="Next" class="btn-outline rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer">▶</button>
+            </div>
           </div>
-          <div class="w-20 sm:w-28 h-1.5 rounded-full overflow-hidden shrink-0" style="background-color: color-mix(in srgb, var(--foreground) 10%, transparent);">
-            <div id="day-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--success);"></div>
+
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="nav-range-label" class="font-semibold shrink-0">Today</span>
+              <span id="active-now-banner" class="text-[var(--muted-foreground)] truncate"></span>
+            </div>
+            <div class="w-20 sm:w-28 h-1.5 rounded-full overflow-hidden shrink-0" style="background-color: color-mix(in srgb, var(--foreground) 10%, transparent);">
+              <div id="day-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--success);"></div>
+            </div>
           </div>
         </div>
 
-        <div id="timeline-scroll" class="timeline-scroll relative" style="max-height: calc(100vh - 260px); min-height: 460px;">
-          <div id="timeline-canvas" class="relative flex" style="padding: 12px 10px 24px 0;">
-            <div id="hour-gutter" class="w-14 sm:w-18 shrink-0 relative select-none"></div>
-            <div id="timeline-grid" class="flex-1 relative min-w-0"></div>
+        <!-- Daily View: All-Day Appointments Banner + Hourly Timeline -->
+        <div id="panel-daily-wrap">
+          <div id="daily-allday-strip" class="hidden px-3.5 sm:px-4 py-2 border-b border-[var(--border)] flex items-center gap-1.5 flex-wrap text-xs" style="background-color: color-mix(in srgb, var(--error) 6%, transparent);"></div>
+          <div id="timeline-scroll" class="timeline-scroll relative" style="max-height: calc(100vh - 285px); min-height: 440px;">
+            <div id="timeline-canvas" class="relative flex" style="padding: 12px 10px 24px 0;">
+              <div id="hour-gutter" class="w-14 sm:w-18 shrink-0 relative select-none"></div>
+              <div id="timeline-grid" class="flex-1 relative min-w-0"></div>
+            </div>
           </div>
         </div>
+
+        <!-- Weekly View -->
+        <div id="panel-weekly-wrap" class="hidden p-3 sm:p-4 space-y-2.5"></div>
+
+        <!-- Monthly View -->
+        <div id="panel-monthly-wrap" class="hidden p-3 sm:p-4 space-y-3"></div>
+
+        <!-- Yearly View -->
+        <div id="panel-yearly-wrap" class="hidden p-3 sm:p-4 space-y-4"></div>
       </section>
 
       <!-- Right Sidebar -->
@@ -687,6 +733,10 @@
               <input id="opt-alert-heads" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
             </label>
             <label class="flex items-center justify-between gap-2 cursor-pointer py-0.5">
+              <span>30-min appointment heads-up (get ready!)</span>
+              <input id="opt-alert-appt30" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer py-0.5">
               <span>Gentle chime sound</span>
               <input id="opt-alert-sound" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
             </label>
@@ -703,39 +753,34 @@
 
           <div class="pt-2.5 border-t border-[var(--border)] space-y-2.5">
             <div>
-              <div id="cal-sync-title" class="text-xs font-semibold">Phone Calendar Sync</div>
+              <div id="cal-sync-title" class="text-xs font-semibold">Import Phone Calendar (Read-Only)</div>
               <p id="cal-sync-desc" class="text-xs text-[var(--muted-foreground)] mt-0.5">
-                Export to Apple Calendar, Google Calendar, or Outlook for reliable lock-screen reminders even when your phone is asleep.
+                Brings appointments from your phone calendar INTO this app for alerts — never floods your main calendar with daily chores.
               </p>
             </div>
 
-            <div id="native-cal-picker-wrap" class="hidden space-y-1">
-              <label for="native-cal-select" class="text-xs text-[var(--muted-foreground)]">Sync into calendar:</label>
-              <select id="native-cal-select" class="w-full rounded-xl px-2.5 py-2 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
-            </div>
-
             <label id="native-cal-autosync-wrap" class="hidden flex items-center justify-between gap-2 text-xs cursor-pointer py-0.5">
-              <span>Auto-sync whenever I edit tasks</span>
-              <input id="opt-cal-autosync" type="checkbox" class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
+              <span>Auto-refresh phone appointments on open</span>
+              <input id="opt-cal-autosync" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 cursor-pointer" />
             </label>
 
-            <div class="flex items-center gap-2">
-              <select id="ics-repeat" class="flex-1 rounded-xl px-2.5 py-2 text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-                <option value="daily" selected>Repeat every day</option>
-                <option value="none">Today only</option>
-                <option value="weekdays">Repeat Mon–Fri</option>
-              </select>
-              <button id="btn-export-ics" type="button" class="btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer shrink-0">
-                Export .ics
+            <input id="ics-file-input" type="file" accept=".ics,.ical,text/calendar" class="hidden" />
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btn-export-ics" type="button" class="flex-1 btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
+                Import Phone Calendar
+              </button>
+              <button id="btn-add-appt-alerts" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-medium cursor-pointer shrink-0">
+                + Add Appt
               </button>
             </div>
 
             <div id="native-cal-actions" class="hidden flex items-center gap-2">
               <button id="btn-open-phone-cal" type="button" class="flex-1 btn-outline rounded-xl py-1.5 px-2.5 text-xs font-medium cursor-pointer">
-                Open Calendar App
+                Open Phone Calendar
               </button>
-              <button id="btn-clear-phone-cal" type="button" class="btn-outline rounded-xl py-1.5 px-2.5 text-xs font-medium cursor-pointer" style="color: var(--error);">
-                Remove Synced
+              <button id="btn-clear-phone-cal" type="button" class="btn-outline rounded-xl py-1.5 px-2.5 text-xs font-medium cursor-pointer" style="color: var(--muted-foreground);" title="Clean up any old routine events previously pushed to your main calendar">
+                Clean Old Exports
               </button>
             </div>
           </div>
@@ -971,6 +1016,88 @@
     </div>
   </div>
 
+  <!-- Add / Edit Appointment Modal -->
+  <div id="appt-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="appt-modal-heading">
+      <div class="flex items-center justify-between">
+        <h3 id="appt-modal-heading" class="text-base font-semibold">Add Appointment</h3>
+        <button id="appt-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="appt-form" class="space-y-3">
+        <input type="hidden" id="a-id" />
+
+        <div class="space-y-1">
+          <label for="a-title" class="text-xs font-medium text-[var(--muted-foreground)]">Appointment / Event Name</label>
+          <input id="a-title" type="text" required placeholder="e.g., Doctor visit, Dentist, Rent due, Mom's birthday"
+            class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="a-date" class="text-xs font-medium text-[var(--muted-foreground)]">Date</label>
+            <input id="a-date" type="date" required
+              class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div class="space-y-1">
+            <label for="a-repeat" class="text-xs font-medium text-[var(--muted-foreground)]">Repeats</label>
+            <select id="a-repeat" class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="none" selected>One-time</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+          <input id="a-allday" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+          <span>All-day event (no specific clock time)</span>
+        </label>
+
+        <div id="a-time-row" class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label for="a-start" class="text-xs font-medium text-[var(--muted-foreground)]">Start Time</label>
+            <select id="a-start" class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="a-duration" class="text-xs font-medium text-[var(--muted-foreground)]">Duration</label>
+            <select id="a-duration" class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="45">45 min</option>
+              <option value="60" selected>1 hour</option>
+              <option value="90">1 hr 30 min</option>
+              <option value="120">2 hours</option>
+              <option value="180">3 hours</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="a-location" class="text-xs font-medium text-[var(--muted-foreground)]">Location or Notes (optional)</label>
+          <input id="a-location" type="text" placeholder="e.g., Main St Clinic, bring ID"
+            class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+          <input id="a-alerts" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+          <span>Notify me (30m before, 5m before & at start)</span>
+        </label>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="a-delete" type="button" class="hidden text-xs font-medium px-2.5 py-2 rounded-lg cursor-pointer" style="color: var(--error);">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="appt-cancel" type="button" class="btn-outline rounded-xl px-4 py-2 text-xs font-medium cursor-pointer">Cancel</button>
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Save Appointment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-wrap" class="fixed bottom-20 lg:bottom-4 right-3 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1082,6 +1209,29 @@
         ]
       };
 
+      function toDateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function parseDateKey(str) {
+        const parts = String(str || '').split('-').map(Number);
+        if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+          const d = new Date();
+          d.setHours(12, 0, 0, 0);
+          return d;
+        }
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      }
+
+      function addDays(d, n) {
+        const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12, 0, 0, 0);
+        return copy;
+      }
+
+      function isTodayDate(d) {
+        return toDateKey(d) === toDateKey(new Date());
+      }
+
       function todayKey() {
         const d = new Date();
         return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -1096,8 +1246,11 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.blocks)) {
-              parsed.notify = Object.assign({ atStart: true, headsUp5: true, sound: true, vibrate: true }, parsed.notify || {});
+              parsed.notify = Object.assign({ atStart: true, headsUp5: true, appt30: true, sound: true, vibrate: true }, parsed.notify || {});
               parsed.autoResetDaily = parsed.autoResetDaily !== false;
+              parsed.appointments = Array.isArray(parsed.appointments) ? parsed.appointments : [];
+              parsed.importedEvents = Array.isArray(parsed.importedEvents) ? parsed.importedEvents : [];
+              parsed.calImport = Object.assign({ autoImport: true, count: parsed.importedEvents.length, lastImportedAt: 0 }, parsed.calImport || {});
               const prevDay = parsed.lastActiveDay || parsed.firedDay;
               if (prevDay && prevDay !== today) {
                 parsed.firedDay = today;
@@ -1129,6 +1282,9 @@
         } catch (e) {}
         return {
           blocks: TEMPLATES.home(),
+          appointments: [],
+          importedEvents: [],
+          calImport: { autoImport: true, count: 0, lastImportedAt: 0 },
           dumps: [
             { id: uid('d'), text: 'Refill prescription before Friday', done: false },
             { id: uid('d'), text: 'Buy easy protein snacks & fruit', done: false }
@@ -1139,7 +1295,7 @@
           theme: 'auto',
           autoResetDaily: true,
           categoryFilter: 'all',
-          notify: { atStart: true, headsUp5: true, sound: true, vibrate: true },
+          notify: { atStart: true, headsUp5: true, appt30: true, sound: true, vibrate: true },
           firedDay: today,
           lastActiveDay: today,
           firedAlerts: {}
@@ -1148,14 +1304,81 @@
 
       let state = loadState();
       let mobileTab = 'schedule';
+      let viewMode = 'daily';
+      let cursorDate = new Date();
+      cursorDate.setHours(12, 0, 0, 0);
+      let selectedApptId = null;
       let activeAlertBlockId = null;
+      let activeAlertAppt = null;
       let snoozeTimeout = null;
       let timer = { total: 900, remaining: 900, running: false, interval: null };
+
+      function appointmentMatchesDate(appt, dateKey) {
+        if (!appt || !appt.date) return false;
+        if (appt.date === dateKey) return true;
+        if (!appt.repeat || appt.repeat === 'none') return false;
+        const start = parseDateKey(appt.date);
+        const target = parseDateKey(dateKey);
+        if (target < start) return false;
+        if (appt.repeat === 'weekly') return start.getDay() === target.getDay();
+        if (appt.repeat === 'monthly') return start.getDate() === target.getDate();
+        if (appt.repeat === 'yearly') return start.getMonth() === target.getMonth() && start.getDate() === target.getDate();
+        return false;
+      }
+
+      function getEventsForDate(dateKey) {
+        const list = [];
+        const seen = new Set();
+        (state.importedEvents || []).forEach(ev => {
+          if (ev && ev.date === dateKey && !seen.has(ev.id)) {
+            seen.add(ev.id);
+            list.push({ ...ev, _source: 'phone', _isAppt: true, _occDate: dateKey });
+          }
+        });
+        (state.appointments || []).forEach(ev => {
+          if (appointmentMatchesDate(ev, dateKey) && !seen.has(ev.id)) {
+            seen.add(ev.id);
+            list.push({ ...ev, _source: 'custom', _isAppt: true, _occDate: dateKey });
+          }
+        });
+        list.sort((a, b) => {
+          if (!!a.allDay !== !!b.allDay) return a.allDay ? -1 : 1;
+          return (a.startMin || 0) - (b.startMin || 0) || String(a.title || '').localeCompare(String(b.title || ''));
+        });
+        return list;
+      }
+
+      function getEventById(id) {
+        if (!id) return null;
+        const custom = (state.appointments || []).find(a => a.id === id);
+        if (custom) return { ...custom, _source: 'custom', _isAppt: true };
+        const phone = (state.importedEvents || []).find(e => e.id === id);
+        if (phone) return { ...phone, _source: 'phone', _isAppt: true };
+        return null;
+      }
+
+      function getUpcomingEvents(daysAhead = 365, maxItems = 60, fromDate = null) {
+        const base = fromDate ? new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 12, 0, 0, 0) : new Date();
+        base.setHours(12, 0, 0, 0);
+        const todayStr = toDateKey(new Date());
+        const nm = nowMinutes();
+        const out = [];
+        for (let i = 0; i <= daysAhead && out.length < maxItems; i++) {
+          const d = addDays(base, i);
+          const dk = toDateKey(d);
+          const evs = getEventsForDate(dk);
+          for (let j = 0; j < evs.length && out.length < maxItems; j++) {
+            const ev = evs[j];
+            if (dk === todayStr && !ev.allDay && (ev.startMin + (ev.duration || 60)) < nm - 15) continue;
+            out.push({ ...ev, _occDate: dk, _daysFromBase: i });
+          }
+        }
+        return out;
+      }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         queueNativeSync();
-        queueCalendarAutoSync();
       }
 
       function applyTheme() {
@@ -1327,6 +1550,75 @@
             }
           });
 
+          // Schedule exact-date alerts for upcoming appointments & imported phone calendar events (next 14 days, IDs 5000..8999)
+          let apptNotifId = 5000;
+          const maxApptNotifs = 150;
+          let apptCount = 0;
+          const nowMs = Date.now();
+          const todayNoon = new Date();
+          todayNoon.setHours(12, 0, 0, 0);
+
+          for (let offset = 0; offset < 14 && apptCount < maxApptNotifs; offset++) {
+            const dayDate = addDays(todayNoon, offset);
+            const dk = toDateKey(dayDate);
+            const dayEvents = getEventsForDate(dk);
+            for (let i = 0; i < dayEvents.length && apptCount < maxApptNotifs; i++) {
+              const ev = dayEvents[i];
+              if (ev.alerts === false) continue;
+              const y = dayDate.getFullYear(), mo = dayDate.getMonth(), da = dayDate.getDate();
+
+              if (ev.allDay) {
+                const morningMs = new Date(y, mo, da, 8, 30, 0, 0).getTime();
+                if (morningMs > nowMs + 5000) {
+                  toSchedule.push({
+                    id: apptNotifId++,
+                    title: `Today: ${ev.title}`,
+                    body: ev.location ? `${ev.location} · All-day event` : (ev.calendarName ? `From ${ev.calendarName}` : 'All-day appointment'),
+                    channelId: 'adhd_schedule',
+                    schedule: { at: new Date(morningMs), allowWhileIdle: true }
+                  });
+                  apptCount++;
+                }
+                continue;
+              }
+
+              const startMin = ev.startMin || 0;
+              const evStartMs = new Date(y, mo, da, Math.floor(startMin / 60), startMin % 60, 0, 0).getTime();
+              const subBody = `${formatTime(startMin)}${ev.location ? ' · ' + ev.location : (ev.calendarName ? ' · ' + ev.calendarName : '')}`;
+
+              if (state.notify.appt30 && evStartMs - 30 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
+                toSchedule.push({
+                  id: apptNotifId++,
+                  title: `In 30 min: ${ev.title}`,
+                  body: `Get ready · ${subBody}`,
+                  channelId: 'adhd_schedule',
+                  schedule: { at: new Date(evStartMs - 30 * 60000), allowWhileIdle: true }
+                });
+                apptCount++;
+              }
+              if (state.notify.headsUp5 && evStartMs - 5 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
+                toSchedule.push({
+                  id: apptNotifId++,
+                  title: `In 5 min: ${ev.title}`,
+                  body: subBody,
+                  channelId: 'adhd_schedule',
+                  schedule: { at: new Date(evStartMs - 5 * 60000), allowWhileIdle: true }
+                });
+                apptCount++;
+              }
+              if (state.notify.atStart && evStartMs > nowMs + 5000 && apptCount < maxApptNotifs) {
+                toSchedule.push({
+                  id: apptNotifId++,
+                  title: `Appointment: ${ev.title}`,
+                  body: subBody,
+                  channelId: 'adhd_schedule',
+                  schedule: { at: new Date(evStartMs), allowWhileIdle: true }
+                });
+                apptCount++;
+              }
+            }
+          }
+
           if (toSchedule.length > 0) {
             await NativeNotif.schedule({ notifications: toSchedule });
           }
@@ -1382,22 +1674,42 @@
         try { new Notification(title, opts); } catch (e) {}
       }
 
-      function fireScheduleAlert(block, kind) {
-        activeAlertBlockId = block.id;
-        const isHeadsUp = kind === 'headsup';
-        const kicker = isHeadsUp ? 'Heads Up · Starting in 5 min' : 'Time for This Task';
-        const firstStep = block.steps && block.steps[0]
-          ? `Tiny first step: ${block.steps[0].text}`
-          : `${formatTime(block.startMin)} – ${formatTime(block.startMin + block.duration)}`;
+      function fireScheduleAlert(item, kind) {
+        const isAppt = !!(item && item._isAppt);
+        activeAlertBlockId = isAppt ? null : item.id;
+        activeAlertAppt = isAppt ? item : null;
+
+        let kicker = 'Time for This Task';
+        let notifPrefix = 'Now: ';
+        let sub = '';
+
+        if (isAppt) {
+          if (kind === 'appt30') { kicker = 'Appointment in 30 min · Get Ready'; notifPrefix = 'In 30 min: '; }
+          else if (kind === 'appt5') { kicker = 'Appointment in 5 min'; notifPrefix = 'In 5 min: '; }
+          else if (kind === 'apptAllDay') { kicker = 'Today\'s Appointment'; notifPrefix = 'Today: '; }
+          else { kicker = 'Appointment Starting Now'; notifPrefix = 'Appointment: '; }
+
+          const timeLabel = item.allDay
+            ? 'All day'
+            : `${formatTime(item.startMin || 0)} – ${formatTime((item.startMin || 0) + (item.duration || 60))}`;
+          sub = `${timeLabel}${item.location ? ' · ' + item.location : (item.calendarName ? ' · ' + item.calendarName : '')}`;
+        } else {
+          const isHeadsUp = kind === 'headsup';
+          kicker = isHeadsUp ? 'Heads Up · Starting in 5 min' : 'Time for This Task';
+          notifPrefix = isHeadsUp ? 'In 5 min: ' : 'Now: ';
+          sub = item.steps && item.steps[0]
+            ? `Tiny first step: ${item.steps[0].text}`
+            : `${formatTime(item.startMin)} – ${formatTime(item.startMin + item.duration)}`;
+        }
 
         document.getElementById('alert-banner-kicker').textContent = kicker;
-        document.getElementById('alert-banner-title').textContent = block.title;
-        document.getElementById('alert-banner-sub').textContent = firstStep;
+        document.getElementById('alert-banner-title').textContent = item.title;
+        document.getElementById('alert-banner-sub').textContent = sub;
         document.getElementById('live-alert-banner').classList.remove('hidden');
 
         playChime('alert');
-        vibratePhone(isHeadsUp ? [120, 60, 120] : [200, 90, 200, 90, 200]);
-        showSystemNotification(`${isHeadsUp ? 'In 5 min: ' : 'Now: '}${block.title}`, firstStep, `sched-${block.id}-${kind}`);
+        vibratePhone(kind === 'headsup' || kind === 'appt30' ? [120, 60, 120] : [200, 90, 200, 90, 200]);
+        showSystemNotification(`${notifPrefix}${item.title}`, sub, `sched-${item.id}-${kind}`);
       }
 
       function checkNewDayReset(notifyUser = true) {
@@ -1455,201 +1767,279 @@
             }
           }
         });
+
+        // Also check today's imported phone appointments & in-app appointments
+        const todayStr = toDateKey(new Date());
+        getEventsForDate(todayStr).forEach(ev => {
+          if (ev.alerts === false) return;
+          if (ev.allDay) {
+            if (nm === 8 * 60 + 30) {
+              const key = `appt_${ev.id}_allday_${todayStr}`;
+              if (!state.firedAlerts[key]) {
+                state.firedAlerts[key] = true;
+                saveState();
+                fireScheduleAlert(ev, 'apptAllDay');
+              }
+            }
+            return;
+          }
+          const sm = ev.startMin || 0;
+          if (state.notify.appt30 && sm >= 30 && nm === sm - 30) {
+            const key = `appt_${ev.id}_30_${todayStr}`;
+            if (!state.firedAlerts[key]) {
+              state.firedAlerts[key] = true;
+              saveState();
+              fireScheduleAlert(ev, 'appt30');
+            }
+          }
+          if (state.notify.headsUp5 && sm >= 5 && nm === sm - 5) {
+            const key = `appt_${ev.id}_5_${todayStr}`;
+            if (!state.firedAlerts[key]) {
+              state.firedAlerts[key] = true;
+              saveState();
+              fireScheduleAlert(ev, 'appt5');
+            }
+          }
+          if (state.notify.atStart && nm === sm) {
+            const key = `appt_${ev.id}_start_${todayStr}`;
+            if (!state.firedAlerts[key]) {
+              state.firedAlerts[key] = true;
+              saveState();
+              fireScheduleAlert(ev, 'apptStart');
+            }
+          }
+        });
       }
 
-      function getCalSyncState() {
-        if (!state.calSync) {
-          state.calSync = { autoSync: false, calendarId: null, calendarName: '', lastCount: 0, repeat: 'daily' };
+      function getCalImportState() {
+        if (!state.calImport) {
+          state.calImport = { autoImport: true, count: (state.importedEvents || []).length, lastImportedAt: 0 };
         }
-        return state.calSync;
+        return state.calImport;
       }
 
-      function queueCalendarAutoSync() {
-        if (!NativeCalendar) return;
-        const cs = getCalSyncState();
-        if (!cs.autoSync) return;
-        if (nativeCalSyncTimer) clearTimeout(nativeCalSyncTimer);
-        nativeCalSyncTimer = setTimeout(() => { syncNativePhoneCalendar(true); }, 1200);
-      }
-
-      async function populateNativeCalendars(requestIfNeeded = false) {
-        if (!NativeCalendar) return;
-        try {
-          if (!requestIfNeeded) {
-            const access = await NativeCalendar.checkAccess();
-            if (!access || !access.granted) return;
-          }
-          const res = await NativeCalendar.listCalendars();
-          const cals = (res && res.calendars) || [];
-          const sel = document.getElementById('native-cal-select');
-          const wrap = document.getElementById('native-cal-picker-wrap');
-          if (!sel || !wrap) return;
-          if (cals.length > 0) {
-            const cs = getCalSyncState();
-            const chosenId = cs.calendarId || res.selectedId || cals[0].id;
-            sel.innerHTML = cals.map(c =>
-              `<option value="${c.id}" ${Number(c.id) === Number(chosenId) ? 'selected' : ''}>${escapeHtml(c.name)}${c.primary ? ' (Primary)' : ''}</option>`
-            ).join('');
-            wrap.classList.remove('hidden');
-          }
-        } catch (e) {}
-      }
-
-      function initCalendarSyncUI() {
-        const cs = getCalSyncState();
+      function initCalendarImportUI() {
+        const ci = getCalImportState();
         const quickLabel = document.getElementById('cal-quick-label');
         const mainBtn = document.getElementById('btn-export-ics');
         const desc = document.getElementById('cal-sync-desc');
-        const repeatSel = document.getElementById('ics-repeat');
         const autoWrap = document.getElementById('native-cal-autosync-wrap');
         const autoChk = document.getElementById('opt-cal-autosync');
         const actionsWrap = document.getElementById('native-cal-actions');
 
-        if (repeatSel && cs.repeat) repeatSel.value = cs.repeat;
+        const phoneCount = (state.importedEvents || []).length;
+        const customCount = (state.appointments || []).length;
 
-        if (NativeCalendar) {
-          if (quickLabel) quickLabel.textContent = 'Sync Phone Calendar';
-          if (mainBtn) mainBtn.textContent = 'Sync Now';
+        if (NativeCalendar && typeof NativeCalendar.readEvents === 'function') {
+          if (quickLabel) quickLabel.textContent = 'Import Calendar';
+          if (mainBtn) mainBtn.textContent = phoneCount > 0 ? 'Refresh Phone Calendar' : 'Import Phone Calendar';
           if (desc) {
-            desc.textContent = cs.calendarName
-              ? `Synced ${cs.lastCount || 0} tasks directly to "${cs.calendarName}" (with 5-min & start reminders).`
-              : 'Sync directly into your phone\'s Calendar app (Google / Samsung Calendar) with automatic reminders — no .ics files needed.';
+            desc.textContent = phoneCount > 0
+              ? `Showing ${phoneCount} phone appointment${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} with alerts inside this app. Your main calendar is never flooded.`
+              : 'Pulls appointments FROM your phone calendar INTO this app for reminders — never pushes daily chores onto your main calendar.';
           }
           if (autoWrap) autoWrap.classList.remove('hidden');
-          if (autoChk) autoChk.checked = !!cs.autoSync;
+          if (autoChk) autoChk.checked = ci.autoImport !== false;
           if (actionsWrap) actionsWrap.classList.remove('hidden');
-          populateNativeCalendars(false);
         } else if (isNativeApp) {
-          if (quickLabel) quickLabel.textContent = 'Sync Phone Calendar';
-          if (mainBtn) mainBtn.textContent = 'Update APK to Sync';
+          if (quickLabel) quickLabel.textContent = 'Import Calendar';
+          if (mainBtn) mainBtn.textContent = 'Update APK to Import';
           if (desc) {
-            desc.textContent = 'Install the latest Android APK once to grant Calendar permission for direct 1-tap Phone Calendar sync.';
+            desc.textContent = 'Tap Settings → Install Full APK once to pull appointments directly from your phone calendar (read-only) without flooding it.';
+          }
+        } else {
+          if (quickLabel) quickLabel.textContent = 'Import .ics';
+          if (mainBtn) mainBtn.textContent = phoneCount > 0 ? 'Re-Import .ics File' : 'Import .ics Calendar';
+          if (desc) {
+            desc.textContent = phoneCount > 0
+              ? `Loaded ${phoneCount} imported appointment${phoneCount === 1 ? '' : 's'}${customCount ? ` + ${customCount} in-app` : ''} with alerts inside this app. Your main calendar stays untouched.`
+              : 'Import an .ics file from Apple/Google Calendar or tap + Add Appt. Appointments stay inside this app with alerts and never flood your main calendar.';
           }
         }
       }
 
-      async function syncNativePhoneCalendar(silent = false) {
-        if (!NativeCalendar) return;
-        const cs = getCalSyncState();
-        const repeatMode = document.getElementById('ics-repeat') ? document.getElementById('ics-repeat').value : (cs.repeat || 'daily');
-        cs.repeat = repeatMode;
-        const sel = document.getElementById('native-cal-select');
-        const calId = sel && sel.value ? Number(sel.value) : (cs.calendarId ? Number(cs.calendarId) : -1);
+      async function importPhoneCalendar(silent = false) {
+        if (NativeCalendar && typeof NativeCalendar.readEvents === 'function') {
+          try {
+            if (silent) {
+              const access = await NativeCalendar.checkAccess();
+              if (!access || !access.granted) return;
+            } else {
+              showToast('Reading appointments from your phone calendar...');
+            }
+            const res = await NativeCalendar.readEvents({});
+            const rawEvents = (res && Array.isArray(res.events)) ? res.events : [];
+            const mapped = rawEvents.map(ev => {
+              const startMs = Number(ev.startMs) || 0;
+              const endMs = Number(ev.endMs) || (startMs + 3600000);
+              const allDay = !!ev.allDay;
+              const d = new Date(startMs);
+              let dateStr;
+              let startMin = 9 * 60;
+              let duration = 60;
 
-        const blocksToSync = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).map(b => ({
-          title: b.title,
-          startMin: b.startMin,
-          duration: b.duration,
-          alerts: b.alerts !== false,
-          description: b.steps && b.steps.length > 0
-            ? 'Micro-steps:\n' + b.steps.map(s => '• ' + s.text).join('\n')
-            : (CATEGORIES[b.category] ? CATEGORIES[b.category].label : 'Daily Living')
-        }));
+              if (allDay) {
+                // Android CalendarContract stores ALL_DAY timestamps at UTC midnight
+                dateStr = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+                startMin = 0;
+                duration = 60;
+              } else {
+                dateStr = toDateKey(d);
+                startMin = d.getHours() * 60 + d.getMinutes();
+                duration = Math.max(15, Math.min(720, Math.round((endMs - startMs) / 60000) || 60));
+              }
 
-        try {
-          if (!silent) showToast('Syncing with your phone Calendar...');
-          const res = await NativeCalendar.syncSchedule({
-            blocks: blocksToSync,
-            repeat: repeatMode,
-            alertStart: !!state.notify.atStart,
-            alertHeads5: !!state.notify.headsUp5,
-            calendarId: calId > 0 ? calId : undefined
-          });
-          cs.calendarId = res.calendarId;
-          cs.calendarName = res.calendarName || 'Phone Calendar';
-          cs.lastCount = res.synced || 0;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          initCalendarSyncUI();
-          await populateNativeCalendars(false);
-          if (!silent) {
-            playChime('check');
-            showToast(`Synced ${cs.lastCount} tasks to ${cs.calendarName}!`, () => {
-              NativeCalendar.openCalendarApp().catch(() => {});
-            }, 'Open Calendar');
+              return {
+                id: String(ev.id || uid('cal')),
+                title: String(ev.title || 'Appointment').trim(),
+                date: dateStr,
+                allDay,
+                startMin,
+                duration,
+                location: String(ev.location || '').trim(),
+                calendarName: String(ev.calendarName || 'Phone Calendar').trim(),
+                description: String(ev.description || '').trim(),
+                alerts: true,
+                repeat: 'none'
+              };
+            });
+
+            state.importedEvents = mapped;
+            const ci = getCalImportState();
+            ci.count = mapped.length;
+            ci.lastImportedAt = Date.now();
+            saveState();
+            initCalendarImportUI();
+            renderAll();
+
+            if (!silent) {
+              playChime('check');
+              showToast(mapped.length > 0
+                ? `Imported ${mapped.length} appointment${mapped.length === 1 ? '' : 's'} into app (main calendar untouched)!`
+                : 'No upcoming phone calendar appointments found.');
+            }
+          } catch (err) {
+            if (!silent) {
+              const msg = (err && err.message) ? err.message : 'Could not read phone calendar — allow Calendar access in phone Settings.';
+              showToast(msg);
+            }
           }
-        } catch (err) {
-          if (!silent) {
-            const msg = (err && err.message) ? err.message : 'Calendar sync failed — allow Calendar permission in phone Settings.';
-            showToast(msg);
-          }
-        }
-      }
-
-      function exportIcsCalendar() {
-        if (NativeCalendar) {
-          syncNativePhoneCalendar(false);
           return;
         }
+
         if (isNativeApp) {
-          showToast('Install the latest APK to enable direct Phone Calendar sync.', () => {
-            window.open('https://github.com/tribedr/adhd-daily-schedule/releases/download/app-latest/DailyLiving-Android.apk', '_blank');
-          }, 'Download APK');
+          syncSettingsUI();
+          document.getElementById('presets-modal').classList.remove('hidden');
+          showToast('Tap "Install Full APK" once to unlock direct read-only Phone Calendar import.');
           return;
         }
 
-        const repeatMode = document.getElementById('ics-repeat') ? document.getElementById('ics-repeat').value : 'daily';
-        const now = new Date();
-        const datePrefix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-        let tzName = '';
-        try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-
-        function fmtLocalDateTime(mins) {
-          return `${datePrefix}T${String(Math.floor(mins / 60)).padStart(2, '0')}${String(mins % 60).padStart(2, '0')}00`;
+        const fileInp = document.getElementById('ics-file-input');
+        if (fileInp) {
+          fileInp.value = '';
+          fileInp.click();
         }
-        function escIcs(text) {
-          return String(text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      }
+
+      function parseIcsToEvents(icsText) {
+        const unfolded = String(icsText || '').replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+        const blocks = unfolded.split('BEGIN:VEVENT').slice(1);
+        const unesc = s => String(s || '').replace(/\\n/gi, ' ').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim();
+
+        function parseIcsDate(val, params) {
+          const clean = String(val || '').trim();
+          const isDateOnly = (params && /VALUE=DATE\b/i.test(params)) || /^\d{8}$/.test(clean);
+          const m = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
+          if (!m) return null;
+          const y = Number(m[1]), mo = Number(m[2]) - 1, da = Number(m[3]);
+          if (isDateOnly || !m[4]) {
+            return { allDay: true, date: new Date(y, mo, da, 12, 0, 0, 0) };
+          }
+          const hh = Number(m[4]), mm = Number(m[5]), ss = Number(m[6] || 0);
+          const isUtc = !!m[7];
+          const dt = isUtc ? new Date(Date.UTC(y, mo, da, hh, mm, ss)) : new Date(y, mo, da, hh, mm, ss);
+          return { allDay: false, date: dt };
         }
 
-        const lines = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//ADHD Daily Living Schedule//EN',
-          'CALSCALE:GREGORIAN',
-          'X-WR-CALNAME:ADHD Daily Living'
-        ];
-        if (tzName) lines.push(`X-WR-TIMEZONE:${tzName}`);
+        const todayNoon = new Date();
+        todayNoon.setHours(12, 0, 0, 0);
+        const minDate = addDays(todayNoon, -30);
+        const maxDate = addDays(todayNoon, 366);
+        const events = [];
 
-        const blocksToExport = state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks;
-        const stamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        blocks.forEach((raw, idx) => {
+          const body = raw.split('END:VEVENT')[0] || '';
+          const lines = body.split(/\r?\n/);
+          let summary = '', location = '', description = '', rrule = '';
+          let dtStart = null, dtEnd = null;
 
-        blocksToExport.forEach(b => {
-          const desc = b.steps.length > 0
-            ? 'Micro-steps:\\n' + b.steps.map(s => '- ' + s.text).join('\\n')
-            : (CATEGORIES[b.category] ? CATEGORIES[b.category].label : 'Daily Living');
+          lines.forEach(line => {
+            const colonIdx = line.indexOf(':');
+            if (colonIdx === -1) return;
+            const left = line.slice(0, colonIdx);
+            const val = line.slice(colonIdx + 1);
+            const semiIdx = left.indexOf(';');
+            const prop = (semiIdx === -1 ? left : left.slice(0, semiIdx)).toUpperCase();
+            const params = semiIdx === -1 ? '' : left.slice(semiIdx + 1);
 
-          lines.push('BEGIN:VEVENT');
-          lines.push(`UID:${b.id}-${datePrefix}@adhd-daily-living`);
-          lines.push(`DTSTAMP:${stamp}`);
-          lines.push(`DTSTART:${fmtLocalDateTime(b.startMin)}`);
-          lines.push(`DTEND:${fmtLocalDateTime(b.startMin + b.duration)}`);
-          lines.push(`SUMMARY:${escIcs(b.title)}`);
-          lines.push(`DESCRIPTION:${escIcs(desc)}`);
+            if (prop === 'SUMMARY') summary = unesc(val);
+            else if (prop === 'LOCATION') location = unesc(val);
+            else if (prop === 'DESCRIPTION') description = unesc(val);
+            else if (prop === 'RRULE') rrule = val.trim().toUpperCase();
+            else if (prop === 'DTSTART') dtStart = parseIcsDate(val, params);
+            else if (prop === 'DTEND') dtEnd = parseIcsDate(val, params);
+          });
 
-          if (repeatMode === 'daily') lines.push('RRULE:FREQ=DAILY');
-          else if (repeatMode === 'weekdays') lines.push('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR');
+          if (!summary || !dtStart) return;
+          const allDay = dtStart.allDay;
+          const startMin = allDay ? 0 : (dtStart.date.getHours() * 60 + dtStart.date.getMinutes());
+          let duration = 60;
+          if (!allDay && dtEnd && !dtEnd.allDay) {
+            duration = Math.max(15, Math.min(720, Math.round((dtEnd.date.getTime() - dtStart.date.getTime()) / 60000) || 60));
+          }
 
-          if (b.alerts) {
-            if (state.notify.headsUp5) {
-              lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escIcs('Starting in 5 min: ' + b.title)}`, 'TRIGGER:-PT5M', 'END:VALARM');
+          const baseDate = new Date(dtStart.date.getFullYear(), dtStart.date.getMonth(), dtStart.date.getDate(), 12, 0, 0, 0);
+          const pushOcc = (d, occIdx) => {
+            if (d < minDate || d > maxDate) return;
+            events.push({
+              id: `ics_${idx}_${occIdx}_${toDateKey(d)}`,
+              title: summary,
+              date: toDateKey(d),
+              allDay,
+              startMin,
+              duration,
+              location,
+              calendarName: 'Imported .ics',
+              description,
+              alerts: true,
+              repeat: 'none'
+            });
+          };
+
+          const freqMatch = rrule.match(/FREQ=(WEEKLY|MONTHLY|YEARLY)/);
+          if (!freqMatch) {
+            pushOcc(baseDate, 0);
+          } else {
+            const freq = freqMatch[1];
+            const countMatch = rrule.match(/COUNT=(\d+)/);
+            const maxCount = countMatch ? Math.min(Number(countMatch[1]), 60) : 60;
+            const untilMatch = rrule.match(/UNTIL=(\d{8})/);
+            let untilDate = maxDate;
+            if (untilMatch) {
+              const u = untilMatch[1];
+              untilDate = new Date(Number(u.slice(0, 4)), Number(u.slice(4, 6)) - 1, Number(u.slice(6, 8)), 23, 59, 59);
             }
-            if (state.notify.atStart) {
-              lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escIcs('Time for: ' + b.title)}`, 'TRIGGER:PT0M', 'END:VALARM');
+            let cur = new Date(baseDate.getTime());
+            for (let k = 0; k < maxCount && cur <= maxDate && cur <= untilDate; k++) {
+              pushOcc(cur, k);
+              if (freq === 'WEEKLY') cur = addDays(cur, 7);
+              else if (freq === 'MONTHLY') cur = new Date(cur.getFullYear(), cur.getMonth() + 1, baseDate.getDate(), 12, 0, 0, 0);
+              else if (freq === 'YEARLY') cur = new Date(cur.getFullYear() + 1, baseDate.getMonth(), baseDate.getDate(), 12, 0, 0, 0);
             }
           }
-          lines.push('END:VEVENT');
         });
 
-        lines.push('END:VCALENDAR');
-        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `adhd-daily-living-${datePrefix}.ics`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Exported ${blocksToExport.length} daily tasks (.ics). Open on your phone to import into Calendar!`);
+        return events.slice(0, 600);
       }
 
       function layoutBlocks(blocks) {
@@ -1708,6 +2098,15 @@
           opts += `<option value="${m}">${formatTime(m)}</option>`;
         }
         sel.innerHTML = opts;
+
+        const apptSel = document.getElementById('a-start');
+        if (apptSel) {
+          let aOpts = '';
+          for (let m = 6 * 60; m <= 23 * 60 + 45; m += 15) {
+            aOpts += `<option value="${m}">${formatTime(m)}</option>`;
+          }
+          apptSel.innerHTML = aOpts;
+        }
       }
 
       function renderMobileNavigation() {
@@ -1750,10 +2149,13 @@
         document.getElementById('day-progress-bar').style.width = `${pct}%`;
 
         const nm = nowMinutes();
+        const todayAppts = getEventsForDate(toDateKey(now)).filter(ev => !ev.allDay && nm >= ev.startMin && nm < ev.startMin + (ev.duration || 60));
         const activeNow = state.blocks.find(b => nm >= b.startMin && nm < b.startMin + b.duration);
-        document.getElementById('active-now-banner').textContent = activeNow ? `Now: ${activeNow.title}` : 'Open window right now';
+        document.getElementById('active-now-banner').textContent = todayAppts[0]
+          ? `📅 Now: ${todayAppts[0].title}`
+          : (activeNow ? `Now: ${activeNow.title}` : 'Open window right now');
 
-        const alertsEnabled = state.notify.atStart || state.notify.headsUp5;
+        const alertsEnabled = state.notify.atStart || state.notify.headsUp5 || state.notify.appt30;
         document.getElementById('alerts-dot').style.backgroundColor = alertsEnabled ? 'var(--success)' : 'var(--muted-foreground)';
         document.getElementById('alerts-header-label').textContent = alertsEnabled ? 'Alerts On' : 'Alerts Off';
 
@@ -1787,6 +2189,42 @@
         legend.innerHTML = html;
       }
 
+      function renderViewSwitcher() {
+        document.querySelectorAll('.vmode-btn').forEach(btn => {
+          const active = btn.dataset.vmode === viewMode;
+          if (active) {
+            btn.classList.add('btn-primary');
+            btn.classList.remove('btn-ghost');
+          } else {
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-ghost');
+          }
+        });
+
+        document.getElementById('panel-daily-wrap').classList.toggle('hidden', viewMode !== 'daily');
+        document.getElementById('panel-weekly-wrap').classList.toggle('hidden', viewMode !== 'weekly');
+        document.getElementById('panel-monthly-wrap').classList.toggle('hidden', viewMode !== 'monthly');
+        document.getElementById('panel-yearly-wrap').classList.toggle('hidden', viewMode !== 'yearly');
+
+        const labelEl = document.getElementById('nav-range-label');
+        if (!labelEl) return;
+
+        if (viewMode === 'daily') {
+          const fmt = cursorDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          labelEl.textContent = isTodayDate(cursorDate) ? `Today · ${fmt}` : fmt;
+        } else if (viewMode === 'weekly') {
+          const weekStart = addDays(cursorDate, -cursorDate.getDay());
+          const weekEnd = addDays(weekStart, 6);
+          const sFmt = weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          const eFmt = weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          labelEl.textContent = `${sFmt} – ${eFmt}`;
+        } else if (viewMode === 'monthly') {
+          labelEl.textContent = cursorDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        } else {
+          labelEl.textContent = String(cursorDate.getFullYear());
+        }
+      }
+
       function renderTimeline() {
         const ppm = pxPerMin();
         const totalHeight = (DAY_END_MIN - DAY_START_MIN) * ppm;
@@ -1794,6 +2232,32 @@
         const grid = document.getElementById('timeline-grid');
         gutter.style.height = totalHeight + 'px';
         grid.style.height = totalHeight + 'px';
+
+        const activeDateKey = toDateKey(cursorDate);
+        const viewingToday = isTodayDate(cursorDate);
+        const dayEvents = getEventsForDate(activeDateKey);
+        const allDayEvents = dayEvents.filter(e => e.allDay);
+        const timedEvents = dayEvents.filter(e => !e.allDay);
+
+        // All-day appointments banner
+        const allDayStrip = document.getElementById('daily-allday-strip');
+        if (allDayStrip) {
+          if (allDayEvents.length > 0) {
+            allDayStrip.classList.remove('hidden');
+            allDayStrip.innerHTML = `<span class="font-semibold shrink-0" style="color: var(--error);">📅 All-Day:</span>` +
+              allDayEvents.map(ev => `
+                <button type="button" data-appt-id="${escapeHtml(ev.id)}"
+                  class="rounded-lg px-2 py-0.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
+                  style="background-color: color-mix(in srgb, var(--error) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border)); color: var(--foreground);">
+                  <span>${escapeHtml(ev.title)}</span>
+                  ${ev.location ? `<span class="text-[var(--muted-foreground)]">· ${escapeHtml(ev.location)}</span>` : ''}
+                </button>
+              `).join('');
+          } else {
+            allDayStrip.classList.add('hidden');
+            allDayStrip.innerHTML = '';
+          }
+        }
 
         let gutterHtml = '';
         let gridHtml = '';
@@ -1813,7 +2277,7 @@
         }
 
         const nm = nowMinutes();
-        if (nm >= DAY_START_MIN && nm <= DAY_END_MIN) {
+        if (viewingToday && nm >= DAY_START_MIN && nm <= DAY_END_MIN) {
           const nowTop = (nm - DAY_START_MIN) * ppm;
           gridHtml += `
             <div class="absolute left-0 right-0 top-0 pointer-events-none" style="height: ${nowTop}px; background-color: color-mix(in srgb, var(--foreground) 2.5%, transparent);"></div>
@@ -1824,21 +2288,76 @@
           `;
         }
 
-        const visible = state.categoryFilter === 'all' ? state.blocks : state.blocks.filter(b => b.category === state.categoryFilter);
-        const laidOut = layoutBlocks(visible);
-        const selected = getSelectedBlock();
+        const visibleBlocks = state.categoryFilter === 'all' ? state.blocks : state.blocks.filter(b => b.category === state.categoryFilter);
+        // Merge timed appointments into layout so overlapping routine tasks & appointments sit neatly side-by-side
+        const apptRenderItems = timedEvents.map(ev => {
+          const rawStart = ev.startMin || 0;
+          const rawDur = Math.max(15, ev.duration || 60);
+          const visualStart = Math.max(DAY_START_MIN, Math.min(DAY_END_MIN - 30, rawStart));
+          const visualEnd = Math.max(visualStart + 25, Math.min(DAY_END_MIN, rawStart + rawDur));
+          return {
+            ...ev,
+            _isAppt: true,
+            _rawStart: rawStart,
+            _rawDur: rawDur,
+            startMin: visualStart,
+            duration: visualEnd - visualStart
+          };
+        });
+
+        const laidOut = layoutBlocks([...visibleBlocks, ...apptRenderItems]);
+        const selected = !selectedApptId ? getSelectedBlock() : null;
 
         laidOut.forEach(b => {
-          const cat = CATEGORIES[b.category] || CATEGORIES.care;
           const top = (b.startMin - DAY_START_MIN) * ppm + 1;
           const height = Math.max(b.duration * ppm - 3, 24);
           const colWidth = 100 / b._cols;
           const leftPct = b._col * colWidth;
+          const isShort = height < 42;
+          const isMedium = height >= 42 && height < 68;
+
+          if (b._isAppt) {
+            const isApptSelected = selectedApptId === b.id;
+            const bg = `color-mix(in srgb, var(--error) 13%, var(--card))`;
+            const border = `color-mix(in srgb, var(--error) 42%, var(--border))`;
+            const accent = `var(--error)`;
+            const timeTxt = `${formatTime(b._rawStart)} – ${formatTime(b._rawStart + b._rawDur)}`;
+            const srcLabel = b._source === 'phone' ? (b.calendarName || 'Phone Calendar') : 'In-App Appt';
+
+            gridHtml += `
+              <div data-appt-id="${escapeHtml(b.id)}"
+                class="time-block ${isApptSelected ? 'is-selected' : ''}"
+                style="top: ${top}px; height: ${height}px; left: calc(${leftPct}% + 2px); width: calc(${colWidth}% - 4px); background-color: ${bg}; border-color: ${border}; border-left-color: ${accent}; z-index: 12;">
+                <div class="h-full px-2.5 ${isShort ? 'py-0.5 flex items-center gap-2' : 'py-1.5 flex flex-col justify-between'}">
+                  <div class="flex items-start justify-between gap-1.5 min-w-0 w-full">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="shrink-0 text-xs" aria-hidden="true">📅</span>
+                      <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(b.title)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0 text-[var(--muted-foreground)]">
+                      ${b.alerts !== false ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Appointment alert enabled"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>' : ''}
+                      <span class="text-xs font-mono tabular-nums">${isShort ? formatTime(b._rawStart) : formatDuration(b._rawDur)}</span>
+                    </div>
+                  </div>
+                  ${!isShort ? `
+                    <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+                      <span class="font-mono tabular-nums truncate">${timeTxt}</span>
+                      <span class="shrink-0 truncate" style="max-width: 110px;">${escapeHtml(b.location || srcLabel)}</span>
+                    </div>
+                  ` : ''}
+                  ${!isShort && !isMedium && b.location ? `
+                    <div class="text-xs text-[var(--muted-foreground)] truncate opacity-90">${escapeHtml(srcLabel)}</div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+            return;
+          }
+
+          const cat = CATEGORIES[b.category] || CATEGORIES.care;
           const isSelected = selected && selected.id === b.id;
           const isDimmed = state.lowBattery && !b.essential;
           const stepsDone = b.steps.filter(s => s.done).length;
-          const isShort = height < 42;
-          const isMedium = height >= 42 && height < 68;
 
           const bg = `color-mix(in srgb, var(${cat.colorVar}) 14%, var(--card))`;
           const border = `color-mix(in srgb, var(${cat.colorVar}) 32%, var(--border))`;
@@ -1888,8 +2407,320 @@
         grid.innerHTML = gridHtml;
       }
 
+      function renderWeeklyView() {
+        const wrap = document.getElementById('panel-weekly-wrap');
+        if (!wrap) return;
+        const weekStart = addDays(cursorDate, -cursorDate.getDay());
+        const routineCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).length;
+        const doneCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).filter(b => b.done).length;
+
+        let totalWeekAppts = 0;
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = addDays(weekStart, i);
+          const dk = toDateKey(d);
+          const evs = getEventsForDate(dk);
+          totalWeekAppts += evs.length;
+          days.push({ d, dk, evs, isToday: isTodayDate(d), isSelected: dk === toDateKey(cursorDate) });
+        }
+
+        let html = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs text-[var(--muted-foreground)]">
+              <span class="font-semibold text-[var(--foreground)]">${totalWeekAppts}</span> appointment${totalWeekAppts === 1 ? '' : 's'} this week · Daily routine repeats each day (${routineCount} tasks)
+            </div>
+            <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
+              + Add Appt
+            </button>
+          </div>
+          <div class="space-y-2">
+        `;
+
+        days.forEach(({ d, dk, evs, isToday, isSelected }) => {
+          const dayTitle = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+          html += `
+            <div class="rounded-xl p-3 space-y-2" style="background-color: ${isToday ? 'color-mix(in srgb, var(--primary) 7%, var(--card))' : 'color-mix(in srgb, var(--foreground) 3%, transparent)'}; border: 1px solid ${isToday ? 'color-mix(in srgb, var(--primary) 45%, var(--border))' : isSelected ? 'var(--primary)' : 'var(--border)'};">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-open-day="${dk}" class="flex items-center gap-2 text-left cursor-pointer min-w-0">
+                  <span class="text-sm font-semibold">${dayTitle}</span>
+                  ${isToday ? '<span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: var(--primary); color: var(--primary-foreground);">Today</span>' : ''}
+                  ${evs.length > 0 ? `<span class="px-1.5 py-0.5 rounded text-xs font-mono font-semibold" style="background-color: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error);">${evs.length} appt${evs.length === 1 ? '' : 's'}</span>` : ''}
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-week-add-appt="${dk}" class="btn-ghost rounded-lg px-2 py-1 text-xs font-medium cursor-pointer" title="Add appointment on ${dayTitle}">+ Appt</button>
+                  <button type="button" data-open-day="${dk}" class="btn-outline rounded-lg px-2 py-1 text-xs font-medium cursor-pointer">Open Day</button>
+                </div>
+              </div>
+              ${evs.length > 0 ? `
+                <div class="space-y-1.5">
+                  ${evs.map(ev => `
+                    <button type="button" data-appt-id="${escapeHtml(ev.id)}" class="w-full text-left rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 cursor-pointer"
+                      style="background-color: color-mix(in srgb, var(--error) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="shrink-0 text-xs">📅</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold truncate">${escapeHtml(ev.title)}</div>
+                          ${ev.location ? `<div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ev.location)}</div>` : ''}
+                        </div>
+                      </div>
+                      <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${ev.allDay ? 'All day' : formatTime(ev.startMin)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  No appointments · ${isToday ? `${doneCount}/${routineCount} daily living tasks done today` : `${routineCount} daily living tasks`}
+                </div>
+              `}
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+        wrap.innerHTML = html;
+      }
+
+      function renderMonthlyView() {
+        const wrap = document.getElementById('panel-monthly-wrap');
+        if (!wrap) return;
+        const year = cursorDate.getFullYear();
+        const month = cursorDate.getMonth();
+        const firstDay = new Date(year, month, 1, 12, 0, 0, 0);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const selectedKey = toDateKey(cursorDate);
+        const todayStr = toDateKey(new Date());
+
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let gridHtml = `<div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[var(--muted-foreground)] pb-1">` +
+          weekdays.map(w => `<div>${w}</div>`).join('') + `</div>`;
+
+        gridHtml += `<div class="grid grid-cols-7 gap-1">`;
+        for (let i = 0; i < startWeekday; i++) {
+          gridHtml += `<div class="rounded-xl" style="min-height: 54px; opacity: 0.25;"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(year, month, day, 12, 0, 0, 0);
+          const dk = toDateKey(d);
+          const evs = getEventsForDate(dk);
+          const isToday = dk === todayStr;
+          const isSel = dk === selectedKey;
+
+          const bg = isSel
+            ? 'color-mix(in srgb, var(--primary) 16%, var(--card))'
+            : isToday
+              ? 'color-mix(in srgb, var(--primary) 7%, var(--card))'
+              : 'color-mix(in srgb, var(--foreground) 3%, transparent)';
+          const border = isSel
+            ? 'var(--primary)'
+            : isToday
+              ? 'color-mix(in srgb, var(--primary) 50%, var(--border))'
+              : 'var(--border)';
+
+          gridHtml += `
+            <button type="button" data-select-date="${dk}"
+              class="rounded-xl p-1.5 flex flex-col items-center justify-between cursor-pointer text-left"
+              style="min-height: 56px; background-color: ${bg}; border: 1px solid ${border};">
+              <span class="text-xs font-mono tabular-nums ${isToday || isSel ? 'font-semibold' : ''}" style="${isToday ? 'color: var(--primary);' : ''}">${day}</span>
+              ${evs.length > 0 ? `
+                <div class="flex items-center justify-center gap-0.5 flex-wrap w-full">
+                  ${evs.slice(0, 3).map(() => `<span class="rounded-full" style="width: 6px; height: 6px; background-color: var(--error); display: inline-block;"></span>`).join('')}
+                  ${evs.length > 3 ? `<span class="font-mono" style="font-size: 9px; color: var(--error);">+${evs.length - 3}</span>` : ''}
+                </div>
+              ` : `<span style="height: 6px;"></span>`}
+            </button>
+          `;
+        }
+        gridHtml += `</div>`;
+
+        const selEvents = getEventsForDate(selectedKey);
+        const selLabel = cursorDate.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+        const drawerHtml = `
+          <div class="surface-subtle rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="text-sm font-semibold">${selLabel}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${selEvents.length === 0 ? 'No appointments scheduled on this day' : `${selEvents.length} appointment${selEvents.length === 1 ? '' : 's'} with app alerts`}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-week-add-appt="${selectedKey}" class="btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">+ Add Appt</button>
+                <button type="button" data-open-day="${selectedKey}" class="btn-outline rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer">Open Day</button>
+              </div>
+            </div>
+            ${selEvents.length > 0 ? `
+              <div class="space-y-1.5">
+                ${selEvents.map(ev => `
+                  <button type="button" data-appt-id="${escapeHtml(ev.id)}" class="w-full text-left rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer"
+                    style="background-color: color-mix(in srgb, var(--error) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--error) 30%, var(--border));">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold truncate">📅 ${escapeHtml(ev.title)}</div>
+                      <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(ev.location || (ev._source === 'phone' ? (ev.calendarName || 'Phone Calendar') : 'In-App Appointment'))}</div>
+                    </div>
+                    <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${ev.allDay ? 'All day' : formatTime(ev.startMin)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        wrap.innerHTML = gridHtml + drawerHtml;
+      }
+
+      function renderYearlyView() {
+        const wrap = document.getElementById('panel-yearly-wrap');
+        if (!wrap) return;
+        const year = cursorDate.getFullYear();
+        const todayStr = toDateKey(new Date());
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        let monthsHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
+        const yearEvents = [];
+
+        for (let m = 0; m < 12; m++) {
+          const firstDay = new Date(year, m, 1, 12, 0, 0, 0);
+          const startWeekday = firstDay.getDay();
+          const daysInMonth = new Date(year, m + 1, 0).getDate();
+          let monthCount = 0;
+          let cellsHtml = '';
+
+          for (let i = 0; i < startWeekday; i++) {
+            cellsHtml += `<span></span>`;
+          }
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dk = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const evs = getEventsForDate(dk);
+            if (evs.length > 0) {
+              monthCount += evs.length;
+              evs.forEach(e => yearEvents.push({ ...e, _occDate: dk }));
+            }
+            const isToday = dk === todayStr;
+            const style = isToday
+              ? 'background-color: var(--primary); color: var(--primary-foreground); font-weight: 700;'
+              : evs.length > 0
+                ? 'background-color: color-mix(in srgb, var(--error) 22%, transparent); color: var(--error); font-weight: 700;'
+                : 'color: var(--muted-foreground);';
+            cellsHtml += `<span class="rounded text-center font-mono" style="font-size: 10px; line-height: 16px; ${style}">${d}</span>`;
+          }
+
+          monthsHtml += `
+            <button type="button" data-open-month="${year}-${m}"
+              class="surface-subtle rounded-xl p-2.5 text-left space-y-1.5 cursor-pointer">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-semibold">${monthNames[m]}</span>
+                ${monthCount > 0 ? `<span class="px-1.5 py-0.5 rounded font-mono" style="font-size: 10px; background-color: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error);">${monthCount}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-7 gap-0.5">${cellsHtml}</div>
+            </button>
+          `;
+        }
+        monthsHtml += `</div>`;
+
+        // Upcoming appointments list for this year
+        const todayNoon = new Date();
+        todayNoon.setHours(12, 0, 0, 0);
+        const upcomingYear = yearEvents.filter(ev => ev._occDate >= todayStr).slice(0, 20);
+        const listToShow = upcomingYear.length > 0 ? upcomingYear : yearEvents.slice(0, 20);
+
+        let listHtml = `
+          <div class="surface-subtle rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">${upcomingYear.length > 0 ? `Upcoming in ${year}` : `Appointments in ${year}`}</div>
+              <button type="button" data-week-add-appt="${toDateKey(cursorDate)}" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer">+ Add Appt</button>
+            </div>
+        `;
+
+        if (listToShow.length === 0) {
+          listHtml += `<p class="text-xs text-[var(--muted-foreground)]">No appointments recorded for ${year} yet. Tap Import Calendar or + Add Appt to add appointments with alerts.</p>`;
+        } else {
+          listHtml += `<div class="space-y-1.5">`;
+          listToShow.forEach(ev => {
+            const d = parseDateKey(ev._occDate);
+            const diffDays = Math.round((d.getTime() - todayNoon.getTime()) / 86400000);
+            const badge = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : diffDays > 1 ? `In ${diffDays}d` : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            listHtml += `
+              <button type="button" data-appt-id="${escapeHtml(ev.id)}" data-appt-date="${ev._occDate}"
+                class="w-full text-left rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 cursor-pointer"
+                style="background-color: var(--card); border: 1px solid var(--border);">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">📅 ${escapeHtml(ev.title)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate">${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${ev.allDay ? 'All day' : formatTime(ev.startMin)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg text-xs font-mono shrink-0" style="background-color: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error);">${badge}</span>
+              </button>
+            `;
+          });
+          listHtml += `</div>`;
+        }
+        listHtml += `</div>`;
+
+        wrap.innerHTML = monthsHtml + listHtml;
+      }
+
+      function renderActiveScheduleView() {
+        renderViewSwitcher();
+        if (viewMode === 'daily') renderTimeline();
+        else if (viewMode === 'weekly') renderWeeklyView();
+        else if (viewMode === 'monthly') renderMonthlyView();
+        else renderYearlyView();
+      }
+
       function renderInspector() {
         const card = document.getElementById('inspector-card');
+
+        if (selectedApptId) {
+          const ev = getEventById(selectedApptId);
+          if (ev) {
+            const d = parseDateKey(ev.date);
+            const dateStr = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+            const timeStr = ev.allDay ? 'All day (8:30 AM reminder)' : `${formatTime(ev.startMin)} – ${formatTime(ev.startMin + (ev.duration || 60))} (${formatDuration(ev.duration || 60)})`;
+            const isCustom = ev._source === 'custom';
+            const repLabel = ev.repeat && ev.repeat !== 'none' ? ` · Repeats ${ev.repeat}` : '';
+
+            card.innerHTML = `
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 text-xs flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error);">
+                        📅 ${isCustom ? 'In-App Appointment' : escapeHtml(ev.calendarName || 'Phone Calendar')}
+                      </span>
+                    </div>
+                    <h2 class="text-base font-semibold mt-1 leading-snug">${escapeHtml(ev.title)}</h2>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${dateStr}${repLabel}</div>
+                    <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${timeStr}</div>
+                  </div>
+                  <button type="button" data-appt-insp="back" class="btn-ghost rounded-lg px-2 py-1 text-xs cursor-pointer shrink-0">← Routine</button>
+                </div>
+
+                ${ev.location ? `<div class="surface-subtle rounded-xl px-3 py-2 text-xs"><span class="text-[var(--muted-foreground)]">Location:</span> ${escapeHtml(ev.location)}</div>` : ''}
+                ${ev.description ? `<div class="surface-subtle rounded-xl px-3 py-2 text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(ev.description.slice(0, 260))}</div>` : ''}
+
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  ${ev.alerts !== false
+                    ? (ev.allDay ? '🔔 App alert: 8:30 AM on the day' : '🔔 App alerts: 30m before · 5m before · At start')
+                    : '🔕 Alerts muted for this appointment'}
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" data-appt-insp="toggle-alert" data-appt-target="${escapeHtml(ev.id)}" class="btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">
+                    ${ev.alerts !== false ? 'Mute Alerts' : 'Enable Alerts'}
+                  </button>
+                  ${isCustom ? `
+                    <button type="button" data-appt-insp="edit" data-appt-target="${escapeHtml(ev.id)}" class="flex-1 btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">Edit Appointment</button>
+                  ` : `
+                    <button type="button" data-appt-insp="open-cal" class="flex-1 btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">Read-Only from Phone</button>
+                  `}
+                </div>
+              </div>
+            `;
+            return;
+          } else {
+            selectedApptId = null;
+          }
+        }
+
         const block = getSelectedBlock();
 
         if (!block) {
@@ -1976,10 +2807,10 @@
         } else if (perm === 'denied') {
           statusEl.textContent = NativeNotif
             ? 'Phone notifications disabled in OS Settings — enable them for Daily Living'
-            : 'Browser alerts blocked — using in-app banners + .ics export';
+            : 'Browser alerts blocked — using in-app banners + chime';
           enableBtn.classList.add('hidden');
         } else if (perm === 'unsupported') {
-          statusEl.textContent = 'HTTPS required for browser popups · Use in-app alerts or Export .ics';
+          statusEl.textContent = 'In-app alerts & chimes active (install Android APK for lock-screen alerts)';
           enableBtn.classList.add('hidden');
         } else {
           statusEl.textContent = NativeNotif
@@ -1990,6 +2821,8 @@
 
         document.getElementById('opt-alert-start').checked = !!state.notify.atStart;
         document.getElementById('opt-alert-heads').checked = !!state.notify.headsUp5;
+        const appt30El = document.getElementById('opt-alert-appt30');
+        if (appt30El) appt30El.checked = state.notify.appt30 !== false;
         document.getElementById('opt-alert-sound').checked = !!state.notify.sound;
         document.getElementById('opt-alert-vibe').checked = !!state.notify.vibrate;
 
@@ -2001,12 +2834,25 @@
             if (state.notify.headsUp5 && b.startMin - 5 > nm) upcoming.push({ at: b.startMin - 5, label: `5m heads-up · ${b.title}` });
             if (state.notify.atStart && b.startMin > nm) upcoming.push({ at: b.startMin, label: `Start · ${b.title}` });
           });
+
+        getEventsForDate(toDateKey(new Date()))
+          .filter(ev => ev.alerts !== false)
+          .forEach(ev => {
+            if (ev.allDay) {
+              if (8 * 60 + 30 > nm) upcoming.push({ at: 8 * 60 + 30, label: `📅 Today · ${ev.title}`, isAppt: true });
+            } else {
+              if (state.notify.appt30 && ev.startMin - 30 > nm) upcoming.push({ at: ev.startMin - 30, label: `📅 30m · ${ev.title}`, isAppt: true });
+              if (state.notify.headsUp5 && ev.startMin - 5 > nm) upcoming.push({ at: ev.startMin - 5, label: `📅 5m · ${ev.title}`, isAppt: true });
+              if (state.notify.atStart && ev.startMin > nm) upcoming.push({ at: ev.startMin, label: `📅 Appt · ${ev.title}`, isAppt: true });
+            }
+          });
+
         upcoming.sort((a, b) => a.at - b.at);
         const list = document.getElementById('upcoming-alerts-list');
         list.innerHTML = upcoming.length === 0
           ? `<li class="text-[var(--muted-foreground)]">No more alerts left today — rest easy tonight!</li>`
-          : upcoming.slice(0, 4).map(u => `
-              <li class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 surface-subtle">
+          : upcoming.slice(0, 5).map(u => `
+              <li class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 surface-subtle" style="${u.isAppt ? 'border-color: color-mix(in srgb, var(--error) 35%, var(--border));' : ''}">
                 <span class="truncate">${escapeHtml(u.label)}</span>
                 <span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${formatTime(u.at)}</span>
               </li>
@@ -2095,7 +2941,7 @@
       function renderAll() {
         applyTheme();
         renderHeader();
-        renderTimeline();
+        renderActiveScheduleView();
         renderInspector();
         renderAlertsPanel();
         renderDumps();
@@ -2167,6 +3013,53 @@
       }
 
       function closeBlockModal() { document.getElementById('block-modal').classList.add('hidden'); }
+
+      function openApptModal(appt = null, presetDateKey = null) {
+        const modal = document.getElementById('appt-modal');
+        if (!modal) return;
+        document.getElementById('appt-modal-heading').textContent = appt ? 'Edit Appointment' : 'Add Appointment';
+        document.getElementById('a-id').value = appt ? appt.id : '';
+        document.getElementById('a-title').value = appt ? appt.title : '';
+        document.getElementById('a-date').value = appt ? appt.date : (presetDateKey || toDateKey(cursorDate));
+        document.getElementById('a-repeat').value = appt ? (appt.repeat || 'none') : 'none';
+        const isAllDay = appt ? !!appt.allDay : false;
+        document.getElementById('a-allday').checked = isAllDay;
+        document.getElementById('a-time-row').classList.toggle('hidden', isAllDay);
+        const defaultStart = Math.max(6 * 60, Math.min(23 * 60, Math.round(nowMinutes() / 15) * 15));
+        const roundedApptStart = appt ? Math.max(6 * 60, Math.min(23 * 60 + 45, Math.round((appt.startMin || 9 * 60) / 15) * 15)) : defaultStart;
+        document.getElementById('a-start').value = String(roundedApptStart);
+        document.getElementById('a-duration').value = String(appt ? (appt.duration || 60) : 60);
+        document.getElementById('a-location').value = appt ? (appt.location || '') : '';
+        document.getElementById('a-alerts').checked = appt ? appt.alerts !== false : true;
+        document.getElementById('a-delete').classList.toggle('hidden', !appt);
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('a-title').focus(), 20);
+      }
+
+      function closeApptModal() {
+        const modal = document.getElementById('appt-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function selectAppointment(apptId, occDateKey = null) {
+        selectedApptId = apptId;
+        if (occDateKey) cursorDate = parseDateKey(occDateKey);
+        if (window.innerWidth < 1024) mobileTab = 'now';
+        renderAll();
+      }
+
+      function navigateSchedule(delta) {
+        if (viewMode === 'daily') {
+          cursorDate = addDays(cursorDate, delta);
+        } else if (viewMode === 'weekly') {
+          cursorDate = addDays(cursorDate, delta * 7);
+        } else if (viewMode === 'monthly') {
+          cursorDate = new Date(cursorDate.getFullYear(), cursorDate.getMonth() + delta, 1, 12, 0, 0, 0);
+        } else {
+          cursorDate = new Date(cursorDate.getFullYear() + delta, cursorDate.getMonth(), 1, 12, 0, 0, 0);
+        }
+        renderAll();
+      }
 
       function buildTimeOptionsHtml(selectedMin) {
         let html = '';
@@ -2293,7 +3186,7 @@
 
       let dragState = null;
       document.getElementById('timeline-grid').addEventListener('pointerdown', e => {
-        if (e.target.closest('[data-check-block]') || e.target.closest('[data-edit-block]')) return;
+        if (e.target.closest('[data-check-block]') || e.target.closest('[data-edit-block]') || e.target.closest('[data-appt-id]')) return;
         const resizeEl = e.target.closest('[data-resize-block]');
         const blockEl = e.target.closest('[data-block-id]');
         if (!blockEl) return;
@@ -2343,6 +3236,12 @@
 
       document.getElementById('timeline-grid').addEventListener('click', e => {
         if (suppressNextClick) return;
+        const apptEl = e.target.closest('[data-appt-id]');
+        if (apptEl) {
+          e.stopPropagation();
+          selectAppointment(apptEl.dataset.apptId);
+          return;
+        }
         const editBtn = e.target.closest('[data-edit-block]');
         if (editBtn) {
           e.stopPropagation();
@@ -2354,6 +3253,7 @@
         if (chk) { e.stopPropagation(); toggleBlockDone(chk.dataset.checkBlock); return; }
         const blockEl = e.target.closest('[data-block-id]');
         if (blockEl) {
+          selectedApptId = null;
           state.selectedBlockId = blockEl.dataset.blockId;
           saveState();
           if (window.innerWidth < 1024) mobileTab = 'now';
@@ -2364,7 +3264,97 @@
         if (slot) openBlockModal(null, parseInt(slot.dataset.slotMin, 10));
       });
 
+      document.getElementById('daily-allday-strip').addEventListener('click', e => {
+        const apptBtn = e.target.closest('[data-appt-id]');
+        if (apptBtn) selectAppointment(apptBtn.dataset.apptId);
+      });
+
+      // Delegated clicks for Weekly, Monthly & Yearly views
+      ['panel-weekly-wrap', 'panel-monthly-wrap', 'panel-yearly-wrap'].forEach(panelId => {
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+        panel.addEventListener('click', e => {
+          const addBtn = e.target.closest('[data-week-add-appt]');
+          if (addBtn) { openApptModal(null, addBtn.dataset.weekAddAppt); return; }
+
+          const apptBtn = e.target.closest('[data-appt-id]');
+          if (apptBtn) { selectAppointment(apptBtn.dataset.apptId, apptBtn.dataset.apptDate || null); return; }
+
+          const openDay = e.target.closest('[data-open-day]');
+          if (openDay) {
+            cursorDate = parseDateKey(openDay.dataset.openDay);
+            viewMode = 'daily';
+            renderAll();
+            if (isTodayDate(cursorDate)) setTimeout(() => scrollToNow(false), 30);
+            return;
+          }
+
+          const selDate = e.target.closest('[data-select-date]');
+          if (selDate) {
+            cursorDate = parseDateKey(selDate.dataset.selectDate);
+            renderActiveScheduleView();
+            return;
+          }
+
+          const openMonth = e.target.closest('[data-open-month]');
+          if (openMonth) {
+            const [y, m] = openMonth.dataset.openMonth.split('-').map(Number);
+            cursorDate = new Date(y, m, 1, 12, 0, 0, 0);
+            viewMode = 'monthly';
+            renderAll();
+          }
+        });
+      });
+
+      document.getElementById('view-mode-switcher').addEventListener('click', e => {
+        const btn = e.target.closest('[data-vmode]');
+        if (!btn) return;
+        viewMode = btn.dataset.vmode;
+        renderActiveScheduleView();
+        if (viewMode === 'daily' && isTodayDate(cursorDate)) setTimeout(() => scrollToNow(false), 30);
+      });
+
+      document.getElementById('btn-nav-prev').addEventListener('click', () => navigateSchedule(-1));
+      document.getElementById('btn-nav-next').addEventListener('click', () => navigateSchedule(1));
+      document.getElementById('btn-nav-today').addEventListener('click', () => {
+        cursorDate = new Date();
+        cursorDate.setHours(12, 0, 0, 0);
+        renderAll();
+        if (viewMode === 'daily') setTimeout(() => scrollToNow(true), 30);
+      });
+
       document.getElementById('inspector-card').addEventListener('click', e => {
+        const apptAct = e.target.closest('[data-appt-insp]');
+        if (apptAct) {
+          const act = apptAct.dataset.apptInsp;
+          const id = apptAct.dataset.apptTarget;
+          if (act === 'back') {
+            selectedApptId = null;
+            renderAll();
+            return;
+          }
+          if (act === 'open-cal') {
+            if (NativeCalendar) NativeCalendar.openCalendarApp().catch(() => {});
+            else showToast('Imported read-only from your calendar file.');
+            return;
+          }
+          if (act === 'edit') {
+            const found = (state.appointments || []).find(a => a.id === id);
+            if (found) openApptModal(found);
+            return;
+          }
+          if (act === 'toggle-alert') {
+            const found = (state.appointments || []).find(a => a.id === id) || (state.importedEvents || []).find(ev => ev.id === id);
+            if (found) {
+              found.alerts = found.alerts === false;
+              saveState();
+              renderAll();
+              showToast(found.alerts ? 'Appointment alerts enabled.' : 'Appointment alerts muted.');
+            }
+            return;
+          }
+        }
+
         const delStep = e.target.closest('[data-del-step]');
         if (delStep) {
           const b = state.blocks.find(x => x.id === delStep.dataset.inspBlock);
@@ -2397,7 +3387,7 @@
           if (step && val) {
             step.text = val;
             saveState();
-            renderTimeline();
+            renderActiveScheduleView();
           }
           return;
         }
@@ -2428,14 +3418,26 @@
       document.getElementById('alert-act-timer').addEventListener('click', () => {
         const b = state.blocks.find(x => x.id === activeAlertBlockId) || getSelectedBlock();
         document.getElementById('live-alert-banner').classList.add('hidden');
-        if (b) { state.selectedBlockId = b.id; setTimer(b.duration, true); if (window.innerWidth < 1024) mobileTab = 'now'; renderAll(); }
+        if (activeAlertAppt) {
+          setTimer(activeAlertAppt.duration || 30, true);
+          if (window.innerWidth < 1024) mobileTab = 'now';
+          renderAll();
+        } else if (b) {
+          selectedApptId = null;
+          state.selectedBlockId = b.id;
+          setTimer(b.duration, true);
+          if (window.innerWidth < 1024) mobileTab = 'now';
+          renderAll();
+        }
       });
       document.getElementById('alert-act-snooze').addEventListener('click', () => {
         const b = state.blocks.find(x => x.id === activeAlertBlockId);
+        const a = activeAlertAppt;
         document.getElementById('live-alert-banner').classList.add('hidden');
         showToast('Snoozed for 5 minutes.');
         if (snoozeTimeout) clearTimeout(snoozeTimeout);
-        if (b) snoozeTimeout = setTimeout(() => fireScheduleAlert(b, 'start'), 5 * 60 * 1000);
+        if (a) snoozeTimeout = setTimeout(() => fireScheduleAlert(a, 'apptStart'), 5 * 60 * 1000);
+        else if (b) snoozeTimeout = setTimeout(() => fireScheduleAlert(b, 'start'), 5 * 60 * 1000);
       });
       document.getElementById('alert-act-late').addEventListener('click', () => {
         document.getElementById('live-alert-banner').classList.add('hidden');
@@ -2460,13 +3462,13 @@
           }
           return;
         }
-        if (typeof Notification === 'undefined') { showToast('Use Export .ics for native lock-screen phone notifications.'); return; }
+        if (typeof Notification === 'undefined') { showToast('In-app alerts & chimes are active!'); return; }
         try {
           const res = await Notification.requestPermission();
           renderAlertsPanel();
           if (res === 'granted') { showToast('Live notifications enabled!'); playChime('check'); }
-          else showToast('Permission not granted — in-app alerts & .ics export still work!');
-        } catch (e) { showToast('Use in-app alerts or Export .ics for phone notifications.'); }
+          else showToast('Permission not granted — in-app alerts & chimes still work!');
+        } catch (e) { showToast('In-app alerts & chimes are active!'); }
       });
 
       document.getElementById('btn-test-alert').addEventListener('click', () => {
@@ -2474,10 +3476,14 @@
         if (b) fireScheduleAlert(b, 'headsup');
       });
 
-      ['opt-alert-start', 'opt-alert-heads', 'opt-alert-sound', 'opt-alert-vibe'].forEach(id => {
-        document.getElementById(id).addEventListener('change', () => {
+      ['opt-alert-start', 'opt-alert-heads', 'opt-alert-appt30', 'opt-alert-sound', 'opt-alert-vibe'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
           state.notify.atStart = document.getElementById('opt-alert-start').checked;
           state.notify.headsUp5 = document.getElementById('opt-alert-heads').checked;
+          const a30 = document.getElementById('opt-alert-appt30');
+          state.notify.appt30 = a30 ? a30.checked : true;
           state.notify.sound = document.getElementById('opt-alert-sound').checked;
           state.notify.vibrate = document.getElementById('opt-alert-vibe').checked;
           saveState();
@@ -2486,8 +3492,87 @@
         });
       });
 
-      document.getElementById('btn-export-ics').addEventListener('click', exportIcsCalendar);
-      document.getElementById('btn-export-ics-quick').addEventListener('click', exportIcsCalendar);
+      document.getElementById('btn-export-ics').addEventListener('click', () => importPhoneCalendar(false));
+      document.getElementById('btn-export-ics-quick').addEventListener('click', () => importPhoneCalendar(false));
+
+      const icsFileInput = document.getElementById('ics-file-input');
+      if (icsFileInput) {
+        icsFileInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseIcsToEvents(reader.result || '');
+            state.importedEvents = parsed;
+            const ci = getCalImportState();
+            ci.count = parsed.length;
+            ci.lastImportedAt = Date.now();
+            saveState();
+            initCalendarImportUI();
+            renderAll();
+            playChime('check');
+            showToast(parsed.length > 0
+              ? `Imported ${parsed.length} appointment${parsed.length === 1 ? '' : 's'} into app (main calendar untouched)!`
+              : 'No upcoming events found in that .ics file.');
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      const btnAddApptQuick = document.getElementById('btn-add-appt-quick');
+      if (btnAddApptQuick) btnAddApptQuick.addEventListener('click', () => openApptModal(null, toDateKey(cursorDate)));
+      const btnAddApptAlerts = document.getElementById('btn-add-appt-alerts');
+      if (btnAddApptAlerts) btnAddApptAlerts.addEventListener('click', () => openApptModal(null, toDateKey(cursorDate)));
+
+      document.getElementById('appt-close').addEventListener('click', closeApptModal);
+      document.getElementById('appt-cancel').addEventListener('click', closeApptModal);
+      document.getElementById('appt-modal').addEventListener('click', e => { if (e.target.id === 'appt-modal') closeApptModal(); });
+      document.getElementById('a-allday').addEventListener('change', e => {
+        document.getElementById('a-time-row').classList.toggle('hidden', e.target.checked);
+      });
+      document.getElementById('a-delete').addEventListener('click', () => {
+        const id = document.getElementById('a-id').value;
+        state.appointments = (state.appointments || []).filter(a => a.id !== id);
+        if (selectedApptId === id) selectedApptId = null;
+        saveState();
+        initCalendarImportUI();
+        closeApptModal();
+        renderAll();
+        showToast('Appointment deleted.');
+      });
+      document.getElementById('appt-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('a-id').value;
+        const title = document.getElementById('a-title').value.trim();
+        const date = document.getElementById('a-date').value;
+        if (!title || !date) return;
+        const repeat = document.getElementById('a-repeat').value || 'none';
+        const allDay = document.getElementById('a-allday').checked;
+        const startMin = allDay ? 0 : parseInt(document.getElementById('a-start').value, 10);
+        const duration = allDay ? 60 : parseInt(document.getElementById('a-duration').value, 10);
+        const location = document.getElementById('a-location').value.trim();
+        const alerts = document.getElementById('a-alerts').checked;
+
+        if (!Array.isArray(state.appointments)) state.appointments = [];
+        if (id) {
+          const existing = state.appointments.find(a => a.id === id);
+          if (existing) {
+            Object.assign(existing, { title, date, repeat, allDay, startMin, duration, location, alerts });
+          }
+          selectedApptId = id;
+          showToast('Appointment updated.');
+        } else {
+          const na = { id: uid('appt'), title, date, repeat, allDay, startMin, duration, location, alerts };
+          state.appointments.push(na);
+          selectedApptId = na.id;
+          showToast(`Appointment saved with alerts for ${date}.`);
+        }
+        cursorDate = parseDateKey(date);
+        saveState();
+        initCalendarImportUI();
+        closeApptModal();
+        renderAll();
+      });
 
       document.getElementById('btn-theme').addEventListener('click', () => {
         const currentlyDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
@@ -2503,8 +3588,12 @@
       });
 
       document.getElementById('btn-jump-now').addEventListener('click', () => {
-        if (window.innerWidth < 1024) { mobileTab = 'schedule'; renderMobileNavigation(); }
-        scrollToNow(true);
+        cursorDate = new Date();
+        cursorDate.setHours(12, 0, 0, 0);
+        viewMode = 'daily';
+        if (window.innerWidth < 1024) { mobileTab = 'schedule'; }
+        renderAll();
+        setTimeout(() => scrollToNow(true), 30);
       });
       document.getElementById('btn-shift-late').addEventListener('click', () => shiftRemainingLate(15));
       document.getElementById('btn-low-battery').addEventListener('click', () => {
@@ -2522,7 +3611,7 @@
         state.categoryFilter = pill.dataset.cat;
         saveState();
         renderHeader();
-        renderTimeline();
+        renderActiveScheduleView();
       });
 
       document.querySelectorAll('.mtab-btn').forEach(btn => {
@@ -2871,10 +3960,13 @@
         if (document.visibilityState === 'visible') {
           const didReset = checkNewDayReset(true);
           renderHeader();
-          renderTimeline();
+          renderActiveScheduleView();
           renderAlertsPanel();
           checkScheduledAlerts();
-          if (didReset) scrollToNow(false);
+          if (didReset && viewMode === 'daily') scrollToNow(false);
+          if (NativeCalendar && typeof NativeCalendar.readEvents === 'function' && getCalImportState().autoImport !== false) {
+            importPhoneCalendar(true);
+          }
           runAutoUpdateCheck(false);
         }
       });
@@ -2882,44 +3974,25 @@
       window.addEventListener('focus', () => {
         checkNewDayReset(true);
         renderHeader();
-        renderTimeline();
+        renderActiveScheduleView();
       });
 
       window.addEventListener('resize', renderMobileNavigation);
       window.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); document.getElementById('presets-modal').classList.add('hidden'); }
+        if (e.key === 'Escape') { closeBlockModal(); closeEditAllModal(); closeApptModal(); document.getElementById('presets-modal').classList.add('hidden'); }
       });
 
       const optCalAuto = document.getElementById('opt-cal-autosync');
       if (optCalAuto) {
         optCalAuto.addEventListener('change', () => {
-          const cs = getCalSyncState();
-          cs.autoSync = optCalAuto.checked;
+          const ci = getCalImportState();
+          ci.autoImport = optCalAuto.checked;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          if (cs.autoSync && NativeCalendar) {
-            syncNativePhoneCalendar(false);
+          if (ci.autoImport && NativeCalendar && typeof NativeCalendar.readEvents === 'function') {
+            importPhoneCalendar(false);
           } else {
-            showToast('Auto-sync to Phone Calendar turned off.');
+            showToast('Auto-refresh of phone appointments turned off.');
           }
-        });
-      }
-
-      const nativeCalSel = document.getElementById('native-cal-select');
-      if (nativeCalSel) {
-        nativeCalSel.addEventListener('change', () => {
-          const cs = getCalSyncState();
-          cs.calendarId = Number(nativeCalSel.value) || null;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          if (NativeCalendar) syncNativePhoneCalendar(false);
-        });
-      }
-
-      const repeatSelEl = document.getElementById('ics-repeat');
-      if (repeatSelEl) {
-        repeatSelEl.addEventListener('change', () => {
-          const cs = getCalSyncState();
-          cs.repeat = repeatSelEl.value;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         });
       }
 
@@ -2938,14 +4011,10 @@
           if (!NativeCalendar) return;
           try {
             const res = await NativeCalendar.clearSyncedEvents();
-            const cs = getCalSyncState();
-            cs.lastCount = 0;
-            cs.calendarName = '';
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-            initCalendarSyncUI();
-            showToast(`Removed ${res && res.deleted ? res.deleted : 0} synced events from Phone Calendar.`);
+            const n = res && res.deleted ? res.deleted : 0;
+            showToast(n > 0 ? `Cleaned ${n} old routine events from your main calendar!` : 'No old routine exports found on your main calendar.');
           } catch (e) {
-            showToast('Could not remove synced events.');
+            showToast('Could not clean old exports.');
           }
         });
       }
@@ -2957,15 +4026,18 @@
         showToast('Good morning! New day — yesterday\'s checkmarks cleared.');
       }
       initNativeNotif();
-      initCalendarSyncUI();
+      initCalendarImportUI();
       initUpdaterStatus();
+      if (NativeCalendar && typeof NativeCalendar.readEvents === 'function' && getCalImportState().autoImport !== false) {
+        setTimeout(() => importPhoneCalendar(true), 1200);
+      }
       setTimeout(() => runAutoUpdateCheck(false), 2000);
       setTimeout(() => scrollToNow(false), 60);
       checkScheduledAlerts();
       setInterval(() => {
         checkNewDayReset(true);
         renderHeader();
-        renderTimeline();
+        if (viewMode === 'daily') renderTimeline();
         renderAlertsPanel();
         renderTimer();
         checkScheduledAlerts();

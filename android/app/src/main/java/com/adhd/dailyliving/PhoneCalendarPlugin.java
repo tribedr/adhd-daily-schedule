@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentUris;
-import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -20,12 +19,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.TimeZone;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import java.util.HashSet;
+import java.util.Set;
 
 @CapacitorPlugin(
     name = "PhoneCalendar",
@@ -44,14 +39,6 @@ public class PhoneCalendarPlugin extends Plugin {
     private static final String TAG = "PhoneCalendar";
     private static final String PREFS_NAME = "PhoneCalendarSyncPrefs";
     private static final String KEY_EVENT_IDS = "syncedEventIds";
-    private static final String KEY_CALENDAR_ID = "selectedCalendarId";
-
-    private static class CalInfo {
-        long id;
-        String name;
-        String account;
-        boolean primary;
-    }
 
     private boolean hasCalendarPermission() {
         return getPermissionState("calendar") == PermissionState.GRANTED;
@@ -64,67 +51,123 @@ public class PhoneCalendarPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    /**
+     * Reads appointments & events FROM the phone's calendars INTO the app (read-only).
+     * Never writes routine tasks onto the phone's main calendar.
+     */
     @PluginMethod
-    public void listCalendars(PluginCall call) {
+    public void readEvents(PluginCall call) {
         if (!hasCalendarPermission()) {
-            requestPermissionForAlias("calendar", call, "listCalendarsCallback");
+            requestPermissionForAlias("calendar", call, "readEventsCallback");
             return;
         }
-        resolveCalendarList(call);
+        performReadEvents(call);
     }
 
     @PermissionCallback
-    private void listCalendarsCallback(PluginCall call) {
+    private void readEventsCallback(PluginCall call) {
         if (!hasCalendarPermission()) {
-            call.reject("Calendar permission denied");
+            call.reject("Calendar permission denied. Allow Calendar access in phone Settings to import appointments.");
             return;
         }
-        resolveCalendarList(call);
+        performReadEvents(call);
     }
 
-    private void resolveCalendarList(PluginCall call) {
-        List<CalInfo> cals = queryWritableCalendars();
-        JSArray arr = new JSArray();
-        for (CalInfo c : cals) {
-            JSObject obj = new JSObject();
-            obj.put("id", c.id);
-            obj.put("name", c.name);
-            obj.put("account", c.account);
-            obj.put("primary", c.primary);
-            arr.put(obj);
+    private void performReadEvents(PluginCall call) {
+        try {
+            long now = System.currentTimeMillis();
+            long defaultStart = now - (30L * 24L * 60L * 60L * 1000L);   // 30 days back
+            long defaultEnd = now + (366L * 24L * 60L * 60L * 1000L);    // 1 full year ahead
+
+            Long startOpt = call.getLong("startMs");
+            Long endOpt = call.getLong("endMs");
+            long startMs = (startOpt != null && startOpt > 0) ? startOpt : defaultStart;
+            long endMs = (endOpt != null && endOpt > startMs) ? endOpt : defaultEnd;
+
+            // Collect any legacy synced event IDs so we never re-import old routine blocks
+            Set<Long> ignoredIds = new HashSet<>();
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE);
+            String legacyRaw = prefs.getString(KEY_EVENT_IDS, "");
+            if (legacyRaw != null && !legacyRaw.isEmpty()) {
+                for (String p : legacyRaw.split(",")) {
+                    try { ignoredIds.add(Long.parseLong(p.trim())); } catch (Exception ignored) {}
+                }
+            }
+
+            Uri.Builder builder = CalendarContract.Instances.CONTENT_URI.buildUpon();
+            ContentUris.appendId(builder, startMs);
+            ContentUris.appendId(builder, endMs);
+
+            String[] projection = new String[] {
+                CalendarContract.Instances.EVENT_ID,
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.END,
+                CalendarContract.Instances.ALL_DAY,
+                CalendarContract.Instances.EVENT_LOCATION,
+                CalendarContract.Instances.CALENDAR_DISPLAY_NAME,
+                CalendarContract.Instances.DESCRIPTION
+            };
+
+            String selection = CalendarContract.Instances.VISIBLE + " = 1";
+            String sortOrder = CalendarContract.Instances.BEGIN + " ASC";
+
+            JSArray events = new JSArray();
+            int limit = 600;
+
+            try (Cursor cur = getContext().getContentResolver().query(
+                builder.build(), projection, selection, null, sortOrder
+            )) {
+                if (cur != null) {
+                    while (cur.moveToNext() && events.length() < limit) {
+                        long eventId = cur.getLong(0);
+                        if (ignoredIds.contains(eventId)) continue;
+
+                        String title = cur.getString(1);
+                        if (title == null || title.trim().isEmpty()) continue;
+
+                        long begin = cur.getLong(2);
+                        long end = cur.getLong(3);
+                        boolean allDay = cur.getInt(4) == 1;
+                        String location = cur.getString(5);
+                        String calName = cur.getString(6);
+                        String desc = cur.getString(7);
+
+                        JSObject ev = new JSObject();
+                        ev.put("id", "cal_" + eventId + "_" + begin);
+                        ev.put("eventId", eventId);
+                        ev.put("title", title.trim());
+                        ev.put("startMs", begin);
+                        ev.put("endMs", end > begin ? end : begin + (30L * 60L * 1000L));
+                        ev.put("allDay", allDay);
+                        ev.put("location", location != null ? location.trim() : "");
+                        ev.put("calendarName", calName != null ? calName.trim() : "Phone Calendar");
+                        ev.put("description", desc != null ? desc.trim() : "");
+                        events.put(ev);
+                    }
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("events", events);
+            ret.put("count", events.length());
+            call.resolve(ret);
+        } catch (Exception e) {
+            Log.e(TAG, "Reading phone calendar events failed", e);
+            call.reject("Could not read phone calendar: " + e.getMessage());
         }
-        SharedPreferences prefs = getContext().getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE);
-        JSObject ret = new JSObject();
-        ret.put("calendars", arr);
-        ret.put("selectedId", prefs.getLong(KEY_CALENDAR_ID, cals.isEmpty() ? -1L : cals.get(0).id));
-        call.resolve(ret);
     }
 
-    @PluginMethod
-    public void syncSchedule(PluginCall call) {
-        if (!hasCalendarPermission()) {
-            requestPermissionForAlias("calendar", call, "syncScheduleCallback");
-            return;
-        }
-        performSync(call);
-    }
-
-    @PermissionCallback
-    private void syncScheduleCallback(PluginCall call) {
-        if (!hasCalendarPermission()) {
-            call.reject("Calendar permission denied. Allow Calendar access in phone Settings to sync.");
-            return;
-        }
-        performSync(call);
-    }
-
+    /**
+     * Cleans up any legacy Daily Living routine events if the user had previously exported them to their main calendar.
+     */
     @PluginMethod
     public void clearSyncedEvents(PluginCall call) {
         if (!hasCalendarPermission()) {
             requestPermissionForAlias("calendar", call, "clearSyncedCallback");
             return;
         }
-        int deleted = deletePreviouslySyncedEvents();
+        int deleted = deleteLegacySyncedEvents();
         JSObject ret = new JSObject();
         ret.put("deleted", deleted);
         call.resolve(ret);
@@ -136,153 +179,13 @@ public class PhoneCalendarPlugin extends Plugin {
             call.reject("Calendar permission denied");
             return;
         }
-        int deleted = deletePreviouslySyncedEvents();
+        int deleted = deleteLegacySyncedEvents();
         JSObject ret = new JSObject();
         ret.put("deleted", deleted);
         call.resolve(ret);
     }
 
-    @PluginMethod
-    public void openCalendarApp(PluginCall call) {
-        try {
-            long now = System.currentTimeMillis();
-            Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
-            builder.appendPath("time");
-            ContentUris.appendId(builder, now);
-            Intent intent = new Intent(Intent.ACTION_VIEW).setData(builder.build());
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("Could not open phone Calendar app: " + e.getMessage());
-        }
-    }
-
-    private void performSync(PluginCall call) {
-        try {
-            List<CalInfo> cals = queryWritableCalendars();
-            if (cals.isEmpty()) {
-                call.reject("No writable calendar account found on this phone. Open Google Calendar or Samsung Calendar once to set up a calendar.");
-                return;
-            }
-
-            long requestedCalId = -1L;
-            if (call.hasOption("calendarId")) {
-                Long opt = call.getLong("calendarId");
-                if (opt != null) requestedCalId = opt;
-            }
-
-            SharedPreferences prefs = getContext().getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE);
-            if (requestedCalId <= 0) {
-                requestedCalId = prefs.getLong(KEY_CALENDAR_ID, -1L);
-            }
-
-            CalInfo chosen = cals.get(0);
-            for (CalInfo c : cals) {
-                if (c.id == requestedCalId) {
-                    chosen = c;
-                    break;
-                }
-            }
-            prefs.edit().putLong(KEY_CALENDAR_ID, chosen.id).apply();
-
-            // Remove previously synced Daily Living events so there are never duplicates
-            deletePreviouslySyncedEvents();
-
-            JSArray blocks = call.getArray("blocks");
-            String repeatMode = call.getString("repeat", "daily");
-            boolean alertStart = Boolean.TRUE.equals(call.getBoolean("alertStart", true));
-            boolean alertHeads5 = Boolean.TRUE.equals(call.getBoolean("alertHeads5", true));
-
-            if (blocks == null || blocks.length() == 0) {
-                JSObject ret = new JSObject();
-                ret.put("synced", 0);
-                ret.put("calendarId", chosen.id);
-                ret.put("calendarName", chosen.name);
-                call.resolve(ret);
-                return;
-            }
-
-            ContentResolver cr = getContext().getContentResolver();
-            String tz = TimeZone.getDefault().getID();
-            Calendar dayStart = Calendar.getInstance();
-            dayStart.set(Calendar.HOUR_OF_DAY, 0);
-            dayStart.set(Calendar.MINUTE, 0);
-            dayStart.set(Calendar.SECOND, 0);
-            dayStart.set(Calendar.MILLISECOND, 0);
-            long midnightMs = dayStart.getTimeInMillis();
-
-            List<String> createdIds = new ArrayList<>();
-
-            for (int i = 0; i < blocks.length(); i++) {
-                JSONObject b = blocks.getJSONObject(i);
-                String title = b.optString("title", "Daily Task");
-                int startMin = b.optInt("startMin", 480);
-                int duration = Math.max(15, b.optInt("duration", 30));
-                boolean wantsAlerts = b.optBoolean("alerts", true);
-                String desc = b.optString("description", "");
-
-                long startMs = midnightMs + (startMin * 60_000L);
-
-                ContentValues ev = new ContentValues();
-                ev.put(CalendarContract.Events.CALENDAR_ID, chosen.id);
-                ev.put(CalendarContract.Events.TITLE, title);
-                ev.put(CalendarContract.Events.DESCRIPTION, desc);
-                ev.put(CalendarContract.Events.DTSTART, startMs);
-                ev.put(CalendarContract.Events.EVENT_TIMEZONE, tz);
-
-                if ("daily".equals(repeatMode)) {
-                    ev.put(CalendarContract.Events.DURATION, "PT" + duration + "M");
-                    ev.put(CalendarContract.Events.RRULE, "FREQ=DAILY");
-                } else if ("weekdays".equals(repeatMode)) {
-                    ev.put(CalendarContract.Events.DURATION, "PT" + duration + "M");
-                    ev.put(CalendarContract.Events.RRULE, "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR");
-                } else {
-                    ev.put(CalendarContract.Events.DTEND, startMs + (duration * 60_000L));
-                }
-
-                Uri uri = cr.insert(CalendarContract.Events.CONTENT_URI, ev);
-                if (uri != null) {
-                    long eventId = ContentUris.parseId(uri);
-                    createdIds.add(String.valueOf(eventId));
-
-                    if (wantsAlerts) {
-                        if (alertHeads5) {
-                            insertReminder(cr, eventId, 5);
-                        }
-                        if (alertStart) {
-                            insertReminder(cr, eventId, 0);
-                        }
-                    }
-                }
-            }
-
-            prefs.edit().putString(KEY_EVENT_IDS, android.text.TextUtils.join(",", createdIds)).apply();
-
-            JSObject ret = new JSObject();
-            ret.put("synced", createdIds.size());
-            ret.put("calendarId", chosen.id);
-            ret.put("calendarName", chosen.name);
-            call.resolve(ret);
-        } catch (Exception e) {
-            Log.e(TAG, "Calendar sync failed", e);
-            call.reject("Calendar sync failed: " + e.getMessage());
-        }
-    }
-
-    private void insertReminder(ContentResolver cr, long eventId, int minutes) {
-        try {
-            ContentValues rem = new ContentValues();
-            rem.put(CalendarContract.Reminders.EVENT_ID, eventId);
-            rem.put(CalendarContract.Reminders.MINUTES, minutes);
-            rem.put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT);
-            cr.insert(CalendarContract.Reminders.CONTENT_URI, rem);
-        } catch (Exception e) {
-            Log.w(TAG, "Could not add reminder for event " + eventId, e);
-        }
-    }
-
-    private int deletePreviouslySyncedEvents() {
+    private int deleteLegacySyncedEvents() {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS_NAME, Activity.MODE_PRIVATE);
         String raw = prefs.getString(KEY_EVENT_IDS, "");
         if (raw == null || raw.isEmpty()) return 0;
@@ -300,48 +203,19 @@ public class PhoneCalendarPlugin extends Plugin {
         return deleted;
     }
 
-    private List<CalInfo> queryWritableCalendars() {
-        List<CalInfo> primaryList = new ArrayList<>();
-        List<CalInfo> otherList = new ArrayList<>();
-        String[] projection = new String[] {
-            CalendarContract.Calendars._ID,
-            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
-            CalendarContract.Calendars.ACCOUNT_NAME,
-            CalendarContract.Calendars.IS_PRIMARY,
-            CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL
-        };
-        String selection = CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL + " >= ? AND " +
-            CalendarContract.Calendars.VISIBLE + " = 1";
-        String[] args = new String[] { String.valueOf(CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR) };
-
-        try (Cursor cur = getContext().getContentResolver().query(
-            CalendarContract.Calendars.CONTENT_URI, projection, selection, args, null
-        )) {
-            if (cur != null) {
-                while (cur.moveToNext()) {
-                    CalInfo info = new CalInfo();
-                    info.id = cur.getLong(0);
-                    info.name = cur.getString(1);
-                    info.account = cur.getString(2);
-                    info.primary = cur.getInt(3) == 1;
-                    if (info.name == null || info.name.trim().isEmpty()) {
-                        info.name = info.account != null ? info.account : "Phone Calendar";
-                    }
-                    String lower = (info.name + " " + (info.account != null ? info.account : "")).toLowerCase();
-                    if (lower.contains("holiday") || lower.contains("birthday") || lower.contains("contacts")) {
-                        continue;
-                    }
-                    if (info.primary) primaryList.add(info);
-                    else otherList.add(info);
-                }
-            }
+    @PluginMethod
+    public void openCalendarApp(PluginCall call) {
+        try {
+            long now = System.currentTimeMillis();
+            Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
+            builder.appendPath("time");
+            ContentUris.appendId(builder, now);
+            Intent intent = new Intent(Intent.ACTION_VIEW).setData(builder.build());
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
         } catch (Exception e) {
-            Log.e(TAG, "Error querying calendars", e);
+            call.reject("Could not open phone Calendar app: " + e.getMessage());
         }
-
-        List<CalInfo> merged = new ArrayList<>();
-        merged.addAll(primaryList);
-        merged.addAll(otherList);
-        return merged;
     }
 }

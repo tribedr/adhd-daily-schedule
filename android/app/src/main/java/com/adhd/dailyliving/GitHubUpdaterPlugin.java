@@ -32,7 +32,7 @@ import org.json.JSONObject;
 public class GitHubUpdaterPlugin extends Plugin {
 
     private static final String TAG = "GitHubUpdater";
-    private static final int NATIVE_VERSION = 2;
+    private static final int NATIVE_VERSION = 3;
     private static final String PREFS_NAME = "GitHubUpdaterPrefs";
     private static final String KEY_ACTIVE_COMMIT = "activeCommit";
     private static final String KEY_ACTIVE_PATH = "activePath";
