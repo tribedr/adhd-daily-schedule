@@ -531,6 +531,13 @@
             <span class="hidden sm:inline" id="alerts-header-label">Alerts On</span>
           </button>
 
+          <button id="btn-settings-header" type="button" title="Settings & App Updates"
+            class="btn-outline rounded-xl px-2.5 py-2 text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 relative">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span id="settings-update-dot" class="hidden w-2 h-2 rounded-full" style="background-color: var(--primary);"></span>
+            <span class="hidden sm:inline">Settings</span>
+          </button>
+
           <button id="btn-add-block" type="button"
             class="btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -851,28 +858,72 @@
     </div>
   </div>
 
-  <!-- Day Modes / Reset Modal -->
+  <!-- Settings & Updates Modal -->
   <div id="presets-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
-    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-3.5 shadow-xl" role="dialog" aria-modal="true">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold">Day Modes & Reset</h3>
+        <h3 id="settings-modal-title" class="text-base font-semibold">Settings & Updates</h3>
         <button id="presets-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <button id="btn-clear-checks" type="button" class="w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-        <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks Now)</div>
-        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts immediately.</div>
-      </button>
+      <!-- Section 1: App Updates -->
+      <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">App Updates</div>
+          <span id="updater-version-badge" class="text-xs font-mono text-[var(--muted-foreground)]">v.local</span>
+        </div>
+        <div id="updater-status-text" class="text-xs text-[var(--foreground)]">Checking GitHub...</div>
+        <div id="updater-release-note" class="hidden text-xs text-[var(--muted-foreground)]"></div>
 
-      <label class="flex items-center justify-between gap-2 text-xs px-1 cursor-pointer select-none">
-        <span>Auto-reset checkmarks every new day (midnight)</span>
-        <input id="opt-auto-reset" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
-      </label>
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-0.5">
+          <span>Auto-update automatically from GitHub</span>
+          <input id="opt-auto-update" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+        </label>
 
+        <div class="flex items-center gap-2 pt-1 flex-wrap">
+          <button id="btn-check-update" type="button" class="flex-1 btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
+            Update App Now
+          </button>
+          <button id="btn-install-apk" type="button" class="hidden btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer" style="border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary);">
+            Install Full APK
+          </button>
+        </div>
+      </div>
+
+      <!-- Section 2: Appearance & Daily Reset -->
+      <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
+        <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Appearance & Daily Reset</div>
+
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span>Theme</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-theme-set="auto" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Auto</button>
+            <button type="button" data-theme-set="light" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Light</button>
+            <button type="button" data-theme-set="dark" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Dark</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+          <span>Compact timeline spacing</span>
+          <input id="opt-compact-view" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+        </label>
+
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+          <span>Auto-reset checkmarks every new day (midnight)</span>
+          <input id="opt-auto-reset" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+        </label>
+
+        <button id="btn-clear-checks" type="button" class="w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
+          <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks Now)</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts immediately.</div>
+        </button>
+      </div>
+
+      <!-- Section 3: Day Modes & Templates -->
       <div class="border-t border-[var(--border)] pt-3 space-y-2">
-        <div class="text-xs font-medium text-[var(--muted-foreground)]">Switch Daily Living Template</div>
+        <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Switch Daily Living Template</div>
         <button type="button" data-tpl="home" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
           <div class="text-sm font-semibold">Everyday Home Living (7:30 AM – 10:30 PM)</div>
           <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Meds, meals, bite-sized chores, sunlight, errands, hobbies & real rest.</div>
@@ -884,16 +935,6 @@
         <button type="button" data-tpl="lowspoon" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
           <div class="text-sm font-semibold">Low-Spoon / Bare Minimum Day (9:00 AM – 10:00 PM)</div>
           <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gentle pacing: water, meds, 3 easy meals, basic hygiene, fresh air & rest.</div>
-        </button>
-      </div>
-
-      <div class="border-t border-[var(--border)] pt-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-xs font-semibold">Auto-Updates from GitHub</div>
-          <div id="updater-status-text" class="text-xs text-[var(--muted-foreground)] truncate">Checking version...</div>
-        </div>
-        <button id="btn-check-update" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">
-          Check Now
         </button>
       </div>
     </div>
@@ -2530,7 +2571,10 @@
         renderAll();
       });
 
-      document.getElementById('btn-templates').addEventListener('click', () => document.getElementById('presets-modal').classList.remove('hidden'));
+      document.getElementById('btn-templates').addEventListener('click', () => {
+        syncSettingsUI();
+        document.getElementById('presets-modal').classList.remove('hidden');
+      });
       document.getElementById('presets-close').addEventListener('click', () => document.getElementById('presets-modal').classList.add('hidden'));
       document.getElementById('presets-modal').addEventListener('click', e => { if (e.target.id === 'presets-modal') document.getElementById('presets-modal').classList.add('hidden'); });
       document.getElementById('btn-clear-checks').addEventListener('click', () => {
@@ -2600,13 +2644,59 @@
         if (el) el.textContent = text;
       }
 
+      function setUpdaterBadge(ver) {
+        const el = document.getElementById('updater-version-badge');
+        if (el) el.textContent = ver;
+      }
+
+      function setReleaseNote(note) {
+        const el = document.getElementById('updater-release-note');
+        if (!el) return;
+        if (note) {
+          el.textContent = `Latest on GitHub: ${note}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+
+      function setUpdateDot(show) {
+        const dot = document.getElementById('settings-update-dot');
+        if (dot) dot.classList.toggle('hidden', !show);
+      }
+
+      function syncSettingsUI() {
+        const autoUp = document.getElementById('opt-auto-update');
+        if (autoUp) autoUp.checked = state.autoUpdate !== false;
+        const autoReset = document.getElementById('opt-auto-reset');
+        if (autoReset) autoReset.checked = state.autoResetDaily !== false;
+        const compChk = document.getElementById('opt-compact-view');
+        if (compChk) compChk.checked = !!state.compact;
+        document.querySelectorAll('.theme-set-btn').forEach(btn => {
+          const active = (state.theme || 'auto') === btn.dataset.themeSet;
+          if (active) {
+            btn.classList.add('btn-primary');
+            btn.classList.remove('btn-outline');
+          } else {
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-outline');
+          }
+        });
+        const apkBtn = document.getElementById('btn-install-apk');
+        if (apkBtn) {
+          apkBtn.classList.toggle('hidden', !isNativeApp);
+        }
+      }
+
       async function initUpdaterStatus() {
+        syncSettingsUI();
         if (NativeUpdater) {
           try {
             const st = await NativeUpdater.getStatus();
-            setUpdaterStatus(`Version ${st.shortCommit || 'local'} · Auto-update ON`);
+            setUpdaterBadge(`v.${st.shortCommit || 'local'} (Native v${st.nativeVersion || 1})`);
+            setUpdaterStatus(st.isOtaActive ? 'Running latest GitHub OTA update' : 'Ready — auto-updates from GitHub');
           } catch (e) {
-            setUpdaterStatus('Auto-update ON');
+            setUpdaterStatus('Ready — auto-updates from GitHub');
           }
           return;
         }
@@ -2615,7 +2705,9 @@
           if (r.ok) {
             const data = await r.json();
             loadedWebCommit = data.commit || null;
-            setUpdaterStatus(`Version ${data.shortCommit || 'web'} · Auto-update ON`);
+            setUpdaterBadge(`v.${data.shortCommit || 'web'}`);
+            setUpdaterStatus('Up to date with GitHub');
+            if (data.message) setReleaseNote(data.message);
           } else {
             setUpdaterStatus('Auto-update ON');
           }
@@ -2625,25 +2717,37 @@
       }
 
       async function runAutoUpdateCheck(manual = false) {
+        if (!manual && state.autoUpdate === false) return;
         const now = Date.now();
         if (!manual && now - lastUpdateCheckMs < 120000) return;
         lastUpdateCheckMs = now;
 
         if (NativeUpdater) {
-          if (manual) setUpdaterStatus('Checking GitHub...');
+          if (manual) setUpdaterStatus('Checking GitHub for updates...');
           try {
             const res = await NativeUpdater.checkAndApplyUpdate();
+            if (res && res.apkUpdateAvailable) {
+              setUpdateDot(true);
+            }
             if (res && res.updated) {
-              setUpdaterStatus(`Updated to ${res.shortCommit || 'latest'}!`);
+              setUpdaterBadge(`v.${res.shortCommit || 'latest'} (Native v${res.nativeVersion || 2})`);
+              setUpdaterStatus(`Updated straight from GitHub (${res.shortCommit || 'new'})!`);
+              if (res.message) setReleaseNote(res.message);
               showToast(`Updated to latest version (${res.shortCommit || 'new'}) from GitHub!`);
+            } else if (res && res.status === 'apk-update-available') {
+              setUpdateDot(true);
+              setUpdaterStatus('New full Android APK update available — tap Install Full APK below.');
+              if (manual) showToast('New Android app update ready — tap Install Full APK!');
             } else if (res && res.status === 'up-to-date') {
-              setUpdaterStatus(`Up to date (${res.shortCommit || 'latest'})`);
+              setUpdateDot(false);
+              setUpdaterBadge(`v.${res.shortCommit || 'latest'} (Native v${res.nativeVersion || 2})`);
+              setUpdaterStatus('Up to date with GitHub');
               if (manual) showToast('You already have the latest version!');
             } else if (res && res.status === 'offline') {
               setUpdaterStatus('Offline — using saved local app');
               if (manual) showToast('Offline right now — will auto-update when back online.');
             } else if (manual) {
-              setUpdaterStatus('Update check failed');
+              setUpdaterStatus('Could not reach GitHub right now');
               showToast('Could not check for updates right now.');
             }
           } catch (e) {
@@ -2653,16 +2757,17 @@
         }
 
         // Web / iPhone PWA auto-update via version.json
-        if (manual) setUpdaterStatus('Checking GitHub...');
+        if (manual) setUpdaterStatus('Checking GitHub for updates...');
         try {
           const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
           if (!r.ok) {
-            if (manual) showToast('Could not reach update manifest.');
+            if (manual) showToast('Could not reach GitHub update manifest.');
             return;
           }
           const remote = await r.json();
+          if (remote.message) setReleaseNote(remote.message);
           if (loadedWebCommit && remote.commit && remote.commit !== loadedWebCommit) {
-            setUpdaterStatus(`Updating to ${remote.shortCommit || 'latest'}...`);
+            setUpdaterStatus(`Updating to v.${remote.shortCommit || 'latest'}...`);
             showToast('New update found on GitHub — refreshing...');
             try {
               if ('caches' in window) {
@@ -2673,7 +2778,8 @@
             setTimeout(() => window.location.reload(), 650);
           } else {
             if (!loadedWebCommit && remote.commit) loadedWebCommit = remote.commit;
-            setUpdaterStatus(`Up to date (${remote.shortCommit || 'web'})`);
+            setUpdaterBadge(`v.${remote.shortCommit || 'web'}`);
+            setUpdaterStatus('Up to date with GitHub');
             if (manual) showToast('You already have the latest version!');
           }
         } catch (e) {
@@ -2682,9 +2788,73 @@
         }
       }
 
+      const settingsHeaderBtn = document.getElementById('btn-settings-header');
+      if (settingsHeaderBtn) {
+        settingsHeaderBtn.addEventListener('click', () => {
+          syncSettingsUI();
+          document.getElementById('presets-modal').classList.remove('hidden');
+        });
+      }
+
       const checkUpdateBtn = document.getElementById('btn-check-update');
       if (checkUpdateBtn) {
         checkUpdateBtn.addEventListener('click', () => runAutoUpdateCheck(true));
+      }
+
+      const installApkBtn = document.getElementById('btn-install-apk');
+      if (installApkBtn) {
+        installApkBtn.addEventListener('click', async () => {
+          const apkUrl = 'https://github.com/tribedr/adhd-daily-schedule/releases/download/app-latest/DailyLiving-Android.apk';
+          if (NativeUpdater && typeof NativeUpdater.installLatestApk === 'function') {
+            setUpdaterStatus('Downloading latest APK from GitHub...');
+            showToast('Downloading latest Android APK...');
+            try {
+              const res = await NativeUpdater.installLatestApk({ apkUrl });
+              if (res && res.status === 'permission-needed') {
+                setUpdaterStatus('Allow "Install unknown apps" in Settings, then tap Install Full APK again.');
+                showToast('Enable "Install unknown apps", then tap Install Full APK again.');
+              } else if (res && res.started) {
+                setUpdaterStatus('Installer opened — tap Update to finish.');
+                showToast('Tap Update in the Android prompt!');
+              } else {
+                setUpdaterStatus(res && res.message ? res.message : 'APK download failed');
+                showToast(res && res.message ? res.message : 'Could not download APK.');
+              }
+            } catch (e) {
+              window.open(apkUrl, '_blank');
+            }
+          } else {
+            window.open(apkUrl, '_blank');
+          }
+        });
+      }
+
+      const optAutoUpdateEl = document.getElementById('opt-auto-update');
+      if (optAutoUpdateEl) {
+        optAutoUpdateEl.addEventListener('change', () => {
+          state.autoUpdate = optAutoUpdateEl.checked;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          showToast(state.autoUpdate ? 'Auto-updates from GitHub enabled.' : 'Auto-updates paused (you can still update manually).');
+        });
+      }
+
+      document.querySelectorAll('.theme-set-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.themeSet;
+          saveState();
+          applyTheme();
+          syncSettingsUI();
+        });
+      });
+
+      const optCompactEl = document.getElementById('opt-compact-view');
+      if (optCompactEl) {
+        optCompactEl.addEventListener('change', () => {
+          state.compact = optCompactEl.checked;
+          saveState();
+          renderAll();
+          syncSettingsUI();
+        });
       }
 
       const autoResetEl = document.getElementById('opt-auto-reset');
