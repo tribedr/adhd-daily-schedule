@@ -452,6 +452,26 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    .accent-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .accent-swatch.is-active {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
       outline-offset: 1px;
@@ -522,7 +542,7 @@
             <span aria-hidden="true">·</span>
             <span id="progress-pill" class="font-mono tabular-nums">0/0</span>
           </div>
-          <h1 class="text-base sm:text-xl font-semibold tracking-tight leading-snug truncate">Daily Living Schedule</h1>
+          <h1 id="app-title-heading" class="text-base sm:text-xl font-semibold tracking-tight leading-snug truncate">Daily Living Schedule</h1>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -573,10 +593,10 @@
           <span>Edit Tasks</span>
         </button>
 
-        <button id="btn-shift-late" type="button" title="Running behind? Push remaining tasks forward 15 minutes"
+        <button id="btn-shift-late" type="button" title="Running behind? Push remaining tasks forward"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer inline-flex items-center gap-1"
           style="border-color: color-mix(in srgb, var(--warning) 45%, var(--border));">
-          <span>+15m Shift Day</span>
+          <span id="shift-late-label">+15m Shift Day</span>
         </button>
 
         <button id="btn-low-battery" type="button" title="Dim chores & extras to show only basic self-care & meals"
@@ -911,133 +931,367 @@
     </div>
   </div>
 
-  <!-- Settings & Updates Modal -->
+  <!-- Settings & Updates Hub Modal -->
   <div id="presets-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
-    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-      <div class="flex items-center justify-between">
-        <h3 id="settings-modal-title" class="text-base font-semibold">Settings & Updates</h3>
-        <button id="presets-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Section 1: App Updates -->
-      <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden" style="max-width: 34rem;" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <!-- Pinned Header + Settings Category Tabs -->
+      <div class="p-4 border-b border-[var(--border)] space-y-3 shrink-0">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">App Updates</div>
-          <span id="updater-version-badge" class="text-xs font-mono text-[var(--muted-foreground)]">v.local</span>
-        </div>
-        <div id="updater-status-text" class="text-xs text-[var(--foreground)]">Checking GitHub...</div>
-        <div id="updater-release-note" class="hidden text-xs text-[var(--muted-foreground)]"></div>
-
-        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-0.5">
-          <span>Auto-update automatically from GitHub</span>
-          <input id="opt-auto-update" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
-        </label>
-
-        <div class="flex items-center gap-2 pt-1 flex-wrap">
-          <button id="btn-check-update" type="button" class="flex-1 btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
-            Update App Now
-          </button>
-          <button id="btn-install-apk" type="button" class="hidden btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer" style="border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary);">
-            Install Full APK
+          <div>
+            <h3 id="settings-modal-title" class="text-base font-semibold">Settings</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Customize your schedule, alerts, colors, privacy & updates.</p>
+          </div>
+          <button id="presets-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
-      </div>
 
-      <!-- Section 2: Privacy & On-Device Data -->
-      <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">🔒 Privacy & Your Data</div>
-          <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);">On-Device Only</span>
-        </div>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          Everything you save (tasks, appointments, birthdays, brain dumps) stays <strong>100% private on your own device</strong> — never uploaded, shared, or synced to any cloud server.
-        </p>
-
-        <div class="pt-1 border-t border-[var(--border)] space-y-2">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-medium">Private PIN Lock</span>
-            <span id="pin-status-text" class="text-[var(--muted-foreground)]">Off</span>
-          </div>
-          <label id="pin-autolock-wrap" class="hidden flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
-            <span>Auto-lock when leaving app</span>
-            <input id="opt-lock-on-hide" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
-          </label>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btn-pin-setup" type="button" class="flex-1 btn-outline rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer">
-              Set 4-Digit PIN
-            </button>
-            <button id="btn-pin-lock-now" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">
-              Lock Now
-            </button>
-            <button id="btn-pin-remove" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error);">
-              Remove PIN
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-[var(--border)] space-y-2">
-          <div class="text-xs font-medium">Private Local Backup</div>
-          <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btn-export-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
-              Export Backup
-            </button>
-            <button id="btn-import-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
-              Restore Backup
-            </button>
-            <button id="btn-wipe-data" type="button" class="btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
-              Erase Data
-            </button>
-          </div>
+        <div id="settings-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button type="button" data-stab="look" class="stab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer btn-primary">🎨 Look</button>
+          <button type="button" data-stab="schedule" class="stab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer btn-ghost">📅 Schedule</button>
+          <button type="button" data-stab="alerts" class="stab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer btn-ghost">🔔 Alerts</button>
+          <button type="button" data-stab="privacy" class="stab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer btn-ghost">🔒 Privacy</button>
+          <button type="button" data-stab="updates" class="stab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer btn-ghost">⬆ Updates</button>
         </div>
       </div>
 
-      <!-- Section 3: Appearance & Daily Reset -->
-      <div class="space-y-2.5 border-t border-[var(--border)] pt-3">
-        <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Appearance & Daily Reset</div>
+      <!-- Scrollable Tab Panels -->
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
 
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span>Theme</span>
-          <div class="flex items-center gap-1">
-            <button type="button" data-theme-set="auto" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Auto</button>
-            <button type="button" data-theme-set="light" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Light</button>
-            <button type="button" data-theme-set="dark" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Dark</button>
+        <!-- TAB 1: LOOK & FEEL -->
+        <div id="stab-panel-look" class="stab-panel space-y-3.5">
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2">
+            <label for="opt-user-name" class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] block">Personal Title (Saved On-Device)</label>
+            <input id="opt-user-name" type="text" maxlength="28" placeholder="e.g., Alex (leaves blank for Daily Living Schedule)"
+              class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs" />
+            <p class="text-xs text-[var(--muted-foreground)]">Shows as "[Your Name]'s Schedule" at the top of your app.</p>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium">Theme</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-theme-set="auto" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Auto</button>
+                <button type="button" data-theme-set="light" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Light</button>
+                <button type="button" data-theme-set="dark" class="theme-set-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Dark</button>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+              <div class="text-xs font-medium">Accent Color</div>
+              <div id="accent-picker" class="flex items-center gap-2.5 flex-wrap">
+                <button type="button" data-accent="blue" class="accent-swatch" title="Ocean Blue" style="background-color: #2563eb;" aria-label="Blue"></button>
+                <button type="button" data-accent="teal" class="accent-swatch" title="Calm Teal" style="background-color: #0d9488;" aria-label="Teal"></button>
+                <button type="button" data-accent="purple" class="accent-swatch" title="Soft Violet" style="background-color: #7c3aed;" aria-label="Purple"></button>
+                <button type="button" data-accent="rose" class="accent-swatch" title="Warm Rose" style="background-color: #e11d48;" aria-label="Rose"></button>
+                <button type="button" data-accent="emerald" class="accent-swatch" title="Forest Green" style="background-color: #16a34a;" aria-label="Emerald"></button>
+                <button type="button" data-accent="amber" class="accent-swatch" title="Golden Amber" style="background-color: #d97706;" aria-label="Amber"></button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[var(--border)]">
+              <span class="font-medium">Text Size</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-textsize="normal" class="textsize-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Normal</button>
+                <button type="button" data-textsize="large" class="textsize-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">Large</button>
+                <button type="button" data-textsize="xl" class="textsize-btn btn-outline rounded-lg px-2.5 py-1 text-xs cursor-pointer">XL</button>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-2 border-t border-[var(--border)]">
+              <span>Compact timeline spacing</span>
+              <input id="opt-compact-view" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+              <span>Reduce animations (calm / low-stim)</span>
+              <input id="opt-reduce-motion" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
           </div>
         </div>
 
-        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
-          <span>Compact timeline spacing</span>
-          <input id="opt-compact-view" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
-        </label>
+        <!-- TAB 2: SCHEDULE & DAY -->
+        <div id="stab-panel-schedule" class="stab-panel hidden space-y-3.5">
+          <div class="surface-subtle rounded-xl p-3.5 space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Timeline & Calendar Preferences</div>
 
-        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
-          <span>Auto-reset checkmarks every new day (midnight)</span>
-          <input id="opt-auto-reset" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
-        </label>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="opt-day-start" class="text-[var(--muted-foreground)] font-medium block">Day Starts At</label>
+                <select id="opt-day-start" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="5">5:00 AM</option>
+                  <option value="6">6:00 AM</option>
+                  <option value="7">7:00 AM</option>
+                  <option value="8">8:00 AM</option>
+                  <option value="9">9:00 AM</option>
+                  <option value="10">10:00 AM</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="opt-day-end" class="text-[var(--muted-foreground)] font-medium block">Day Ends At</label>
+                <select id="opt-day-end" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="21">9:00 PM</option>
+                  <option value="22">10:00 PM</option>
+                  <option value="23">11:00 PM</option>
+                  <option value="24">12:00 AM</option>
+                </select>
+              </div>
+            </div>
 
-        <button id="btn-clear-checks" type="button" class="w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-          <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks Now)</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts immediately.</div>
-        </button>
-      </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="opt-time-format" class="text-[var(--muted-foreground)] font-medium block">Clock Format</label>
+                <select id="opt-time-format" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="12">12-Hour (2:30 PM)</option>
+                  <option value="24">24-Hour (14:30)</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="opt-week-start" class="text-[var(--muted-foreground)] font-medium block">Week Starts On</label>
+                <select id="opt-week-start" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="0">Sunday</option>
+                  <option value="1">Monday</option>
+                </select>
+              </div>
+            </div>
 
-      <!-- Section 4: Day Modes & Templates -->
-      <div class="border-t border-[var(--border)] pt-3 space-y-2">
-        <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Switch Daily Living Template</div>
-        <button type="button" data-tpl="home" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-          <div class="text-sm font-semibold">Everyday Home Living (7:30 AM – 10:30 PM)</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Meds, meals, bite-sized chores, sunlight, errands, hobbies & real rest.</div>
-        </button>
-        <button type="button" data-tpl="reset" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-          <div class="text-sm font-semibold">Chore & Home Catch-Up Day (8:30 AM – 10:30 PM)</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Laundry, dishes, groceries & room resets spaced out with rest breaks.</div>
-        </button>
-        <button type="button" data-tpl="lowspoon" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
-          <div class="text-sm font-semibold">Low-Spoon / Bare Minimum Day (9:00 AM – 10:00 PM)</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gentle pacing: water, meds, 3 easy meals, basic hygiene, fresh air & rest.</div>
-        </button>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="opt-default-view" class="text-[var(--muted-foreground)] font-medium block">Default View on Open</label>
+                <select id="opt-default-view" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="daily">Daily Timeline</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="opt-shift-step" class="text-[var(--muted-foreground)] font-medium block">"Shift Day" Button</label>
+                <select id="opt-shift-step" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="10">+10 min</option>
+                  <option value="15">+15 min</option>
+                  <option value="30">+30 min</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-2 border-t border-[var(--border)]">
+              <span>Auto-reset checkmarks every new day (midnight)</span>
+              <input id="opt-auto-reset" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+
+            <button id="btn-clear-checks" type="button" class="w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
+              <div class="text-sm font-semibold">Start Fresh Day (Clear Checkmarks Now)</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Keeps your custom tasks and resets alerts immediately.</div>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Switch Daily Living Template</div>
+            <button type="button" data-tpl="home" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
+              <div class="text-sm font-semibold">Everyday Home Living (7:30 AM – 10:30 PM)</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Meds, meals, bite-sized chores, sunlight, errands, hobbies & real rest.</div>
+            </button>
+            <button type="button" data-tpl="reset" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
+              <div class="text-sm font-semibold">Chore & Home Catch-Up Day (8:30 AM – 10:30 PM)</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Laundry, dishes, groceries & room resets spaced out with rest breaks.</div>
+            </button>
+            <button type="button" data-tpl="lowspoon" class="tpl-btn w-full text-left btn-outline rounded-xl p-3 cursor-pointer">
+              <div class="text-sm font-semibold">Low-Spoon / Bare Minimum Day (9:00 AM – 10:00 PM)</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Gentle pacing: water, meds, 3 easy meals, basic hygiene, fresh air & rest.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: ALERTS, SOUND & TIMER -->
+        <div id="stab-panel-alerts" class="stab-panel hidden space-y-3.5">
+          <div class="surface-subtle rounded-xl p-3.5 space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Chime Sound & Timer</div>
+
+            <div class="flex items-end gap-2 text-xs">
+              <div class="flex-1 space-y-1">
+                <label for="opt-chime-style" class="text-[var(--muted-foreground)] font-medium block">Alert Chime Style</label>
+                <select id="opt-chime-style" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="bell">Gentle Bell</option>
+                  <option value="marimba">Soft Marimba</option>
+                  <option value="sparkle">Bright Sparkle</option>
+                  <option value="silent">Silent (Visual Only)</option>
+                </select>
+              </div>
+              <button id="btn-preview-chime" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">Test Sound</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="opt-allday-time" class="text-[var(--muted-foreground)] font-medium block">All-Day Event Alert Time</label>
+                <select id="opt-allday-time" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="450">7:30 AM</option>
+                  <option value="480">8:00 AM</option>
+                  <option value="510">8:30 AM</option>
+                  <option value="540">9:00 AM</option>
+                  <option value="600">10:00 AM</option>
+                  <option value="720">12:00 PM</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="opt-default-timer" class="text-[var(--muted-foreground)] font-medium block">Default Task Timer</label>
+                <select id="opt-default-timer" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="5">5 min</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="20">20 min</option>
+                  <option value="25">25 min</option>
+                  <option value="30">30 min</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Quiet Hours (Do Not Disturb)</div>
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+              <span>Silence in-app chimes & vibration during sleep hours</span>
+              <input id="opt-quiet-enabled" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+            <div id="quiet-hours-row" class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="space-y-1">
+                <label for="opt-quiet-start" class="text-[var(--muted-foreground)] font-medium block">Quiet Starts</label>
+                <select id="opt-quiet-start" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="20">8:00 PM</option>
+                  <option value="21">9:00 PM</option>
+                  <option value="22">10:00 PM</option>
+                  <option value="23">11:00 PM</option>
+                  <option value="0">12:00 AM</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label for="opt-quiet-end" class="text-[var(--muted-foreground)] font-medium block">Quiet Ends</label>
+                <select id="opt-quiet-end" class="w-full rounded-xl px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="6">6:00 AM</option>
+                  <option value="7">7:00 AM</option>
+                  <option value="8">8:00 AM</option>
+                  <option value="9">9:00 AM</option>
+                  <option value="10">10:00 AM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Quick Alert Switches</div>
+            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span>Notify when each task/event starts</span>
+              <input id="opt-set-alert-start" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span>5-minute heads-up</span>
+              <input id="opt-set-alert-heads" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span>30-minute appointment heads-up</span>
+              <input id="opt-set-alert-appt30" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span>Phone vibration</span>
+              <input id="opt-set-alert-vibe" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 4: PRIVACY & DATA -->
+        <div id="stab-panel-privacy" class="stab-panel hidden space-y-3.5">
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">🔒 Privacy & Your Data</div>
+              <span class="px-1.5 py-0.5 rounded text-xs font-semibold" style="background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);">On-Device Only</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Everything you save (tasks, appointments, birthdays, brain dumps) stays <strong>100% private on your own device</strong> — never uploaded, shared, or synced to any cloud server.
+            </p>
+            <div id="local-storage-stats" class="rounded-lg px-2.5 py-2 text-xs font-mono text-[var(--muted-foreground)]" style="background-color: var(--background); border: 1px solid var(--border);"></div>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold">Private 4-Digit PIN Lock</span>
+              <span id="pin-status-text" class="text-[var(--muted-foreground)]">Off</span>
+            </div>
+            <label id="pin-autolock-wrap" class="hidden flex items-center justify-between gap-2 text-xs cursor-pointer select-none">
+              <span>Auto-lock when leaving app</span>
+              <input id="opt-lock-on-hide" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-pin-setup" type="button" class="flex-1 btn-outline rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Set 4-Digit PIN
+              </button>
+              <button id="btn-pin-lock-now" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">
+                Lock Now
+              </button>
+              <button id="btn-pin-remove" type="button" class="hidden btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error);">
+                Remove PIN
+              </button>
+            </div>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-2 border-t border-[var(--border)]">
+              <span>Discreet lock-screen alerts (hide event titles on lock screen)</span>
+              <input id="opt-discreet-notif" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-semibold">Private Local Backup</div>
+            <p class="text-xs text-[var(--muted-foreground)]">Save a personal backup file to move your schedule to a new phone, or erase everything cleanly.</p>
+            <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-export-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+                Export Backup
+              </button>
+              <button id="btn-import-backup" type="button" class="flex-1 btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer">
+                Restore Backup
+              </button>
+              <button id="btn-wipe-data" type="button" class="btn-outline rounded-xl px-2.5 py-1.5 text-xs font-medium cursor-pointer" style="color: var(--error); border-color: color-mix(in srgb, var(--error) 40%, var(--border));">
+                Erase Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: UPDATES & ABOUT -->
+        <div id="stab-panel-updates" class="stab-panel hidden space-y-3.5">
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">App Updates</div>
+              <span id="updater-version-badge" class="text-xs font-mono text-[var(--muted-foreground)]">v.local</span>
+            </div>
+            <div id="updater-status-text" class="text-xs text-[var(--foreground)]">Checking GitHub...</div>
+            <div id="updater-release-note" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer select-none pt-0.5">
+              <span>Auto-update automatically from GitHub</span>
+              <input id="opt-auto-update" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded cursor-pointer" />
+            </label>
+
+            <div class="flex items-center gap-2 pt-1 flex-wrap">
+              <button id="btn-check-update" type="button" class="flex-1 btn-primary rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">
+                Update App Now
+              </button>
+              <button id="btn-install-apk" type="button" class="hidden btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer" style="border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary);">
+                Install Full APK
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-subtle rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="font-semibold">About Daily Living Schedule</div>
+            <p class="text-[var(--muted-foreground)]">
+              Built for calm, guilt-free daily living. Your phone calendar is read-only inside this app (never floods your main calendar), and all personal data stays private on your device.
+            </p>
+            <button id="btn-reset-prefs" type="button" class="btn-outline rounded-xl px-3 py-1.5 text-xs font-medium cursor-pointer">
+              Reset Settings to Defaults (Keeps Tasks & Events)
+            </button>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -1241,8 +1495,37 @@
     (function () {
       const STORAGE_KEY = 'adhd_home_daily_schedule_selfhosted_v1';
       const PRIVACY_KEY = 'adhd_home_daily_privacy_v1';
-      const DAY_START_MIN = 7 * 60;
-      const DAY_END_MIN = 23 * 60;
+      let DAY_START_MIN = 7 * 60;
+      let DAY_END_MIN = 23 * 60;
+
+      const DEFAULT_PREFS = {
+        userName: '',
+        accent: 'blue',
+        textSize: 'normal',
+        reduceMotion: false,
+        dayStartHour: 7,
+        dayEndHour: 23,
+        timeFormat: '12',
+        defaultView: 'daily',
+        weekStart: 0,
+        shiftStep: 15,
+        chimeStyle: 'bell',
+        quietEnabled: false,
+        quietStartHour: 22,
+        quietEndHour: 7,
+        allDayAlertMin: 8 * 60 + 30,
+        defaultTimerMin: 15,
+        discreetNotif: false
+      };
+
+      const ACCENT_PALETTES = {
+        blue:    { light: '#2563eb', dark: '#3b82f6' },
+        teal:    { light: '#0d9488', dark: '#14b8a6' },
+        purple:  { light: '#7c3aed', dark: '#a78bfa' },
+        rose:    { light: '#e11d48', dark: '#fb7185' },
+        emerald: { light: '#16a34a', dark: '#22c55e' },
+        amber:   { light: '#d97706', dark: '#f59e0b' }
+      };
 
       const CATEGORIES = {
         care:  { label: 'Self-Care & Meals',   colorVar: '--chart-2' },
@@ -1391,6 +1674,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.blocks)) {
               parsed.notify = Object.assign({ atStart: true, headsUp5: true, appt30: true, sound: true, vibrate: true }, parsed.notify || {});
+              parsed.prefs = Object.assign({}, DEFAULT_PREFS, parsed.prefs || {});
               parsed.autoResetDaily = parsed.autoResetDaily !== false;
               parsed.appointments = Array.isArray(parsed.appointments) ? parsed.appointments : [];
               parsed.importedEvents = Array.isArray(parsed.importedEvents) ? parsed.importedEvents : [];
@@ -1433,6 +1717,7 @@
           eventTypeOverrides: {},
           eventTypeFilter: 'all',
           calImport: { autoImport: true, count: 0, lastImportedAt: 0 },
+          prefs: Object.assign({}, DEFAULT_PREFS),
           dumps: [
             { id: uid('d'), text: 'Refill prescription before Friday', done: false },
             { id: uid('d'), text: 'Buy easy protein snacks & fruit', done: false }
@@ -1451,15 +1736,22 @@
       }
 
       let state = loadState();
+      function getPrefs() {
+        if (!state.prefs) state.prefs = Object.assign({}, DEFAULT_PREFS);
+        return state.prefs;
+      }
+
       let mobileTab = 'schedule';
-      let viewMode = 'daily';
+      let viewMode = getPrefs().defaultView || 'daily';
+      let activeSettingsTab = 'look';
       let cursorDate = new Date();
       cursorDate.setHours(12, 0, 0, 0);
       let selectedApptId = null;
       let activeAlertBlockId = null;
       let activeAlertAppt = null;
       let snoozeTimeout = null;
-      let timer = { total: 900, remaining: 900, running: false, interval: null };
+      const initTimerSec = (Number(getPrefs().defaultTimerMin) || 15) * 60;
+      let timer = { total: initTimerSec, remaining: initTimerSec, running: false, interval: null };
 
       function detectEventType(ev, fallback = 'other') {
         const hay = `${ev.calendarName || ''} ${ev.title || ''} ${ev.description || ''}`;
@@ -1567,17 +1859,49 @@
 
       function applyTheme() {
         const root = document.documentElement;
+        const prefs = getPrefs();
+        let isDark = false;
         if (state.theme === 'dark') {
           root.setAttribute('data-theme', 'dark');
           document.getElementById('theme-icon').textContent = '☀️';
+          isDark = true;
         } else if (state.theme === 'light') {
           root.setAttribute('data-theme', 'light');
           document.getElementById('theme-icon').textContent = '🌙';
+          isDark = false;
         } else {
           root.removeAttribute('data-theme');
           const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           document.getElementById('theme-icon').textContent = prefersDark ? '☀️' : '🌙';
+          isDark = !!prefersDark;
         }
+
+        // Accent color
+        const pal = ACCENT_PALETTES[prefs.accent] || ACCENT_PALETTES.blue;
+        root.style.setProperty('--primary', isDark ? pal.dark : pal.light);
+
+        // Text size comfort
+        const sizeMap = { normal: '14px', large: '15.5px', xl: '17px' };
+        root.style.fontSize = sizeMap[prefs.textSize] || '14px';
+
+        // Reduce animations / calm mode
+        root.classList.toggle('reduce-motion', !!prefs.reduceMotion);
+
+        // Dynamic day start/end hours
+        const sh = Math.max(5, Math.min(11, Number(prefs.dayStartHour) || 7));
+        const eh = Math.max(sh + 8, Math.min(24, Number(prefs.dayEndHour) || 23));
+        DAY_START_MIN = sh * 60;
+        DAY_END_MIN = eh * 60;
+      }
+
+      function isInQuietHours() {
+        const prefs = getPrefs();
+        if (!prefs.quietEnabled) return false;
+        const h = new Date().getHours();
+        const s = Number(prefs.quietStartHour);
+        const e = Number(prefs.quietEndHour);
+        if (s === e) return false;
+        return s > e ? (h >= s || h < e) : (h >= s && h < e);
       }
 
       function pxPerMin() { return state.compact ? 0.92 : 1.32; }
@@ -1586,6 +1910,9 @@
         const clamped = ((mins % 1440) + 1440) % 1440;
         let h = Math.floor(clamped / 60);
         const m = clamped % 60;
+        if (getPrefs().timeFormat === '24') {
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
         const ampm = h >= 12 ? 'PM' : 'AM';
         h = h % 12;
         if (h === 0) h = 12;
@@ -1593,8 +1920,12 @@
       }
 
       function formatShortHour(hour24) {
-        const ampm = hour24 >= 12 ? 'PM' : 'AM';
-        const h = hour24 % 12 === 0 ? 12 : hour24 % 12;
+        const h24 = ((hour24 % 24) + 24) % 24;
+        if (getPrefs().timeFormat === '24') {
+          return `${String(h24).padStart(2, '0')}:00`;
+        }
+        const ampm = h24 >= 12 ? 'PM' : 'AM';
+        const h = h24 % 12 === 0 ? 12 : h24 % 12;
         return `${h} ${ampm}`;
       }
 
@@ -1614,18 +1945,33 @@
         return d.getHours() * 60 + d.getMinutes();
       }
 
-      function playChime(kind = 'check') {
-        if (!state.notify.sound) return;
+      function playChime(kind = 'check', forcePreview = false) {
+        const style = getPrefs().chimeStyle || 'bell';
+        if (!forcePreview) {
+          if (!state.notify.sound || style === 'silent' || isInQuietHours()) return;
+        } else if (style === 'silent') {
+          return;
+        }
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
           const ctx = new Ctx();
           const t = ctx.currentTime;
-          const freqs = kind === 'alert' ? [523.25, 659.25, 783.99, 1046.5] : kind === 'timer' ? [523.25, 659.25, 783.99] : [659.25, 783.99];
+          let oscType = 'sine';
+          let freqs;
+          if (style === 'marimba') {
+            oscType = 'triangle';
+            freqs = kind === 'alert' ? [392.0, 523.25, 659.25] : kind === 'timer' ? [440, 554.37, 659.25] : [440, 587.33];
+          } else if (style === 'sparkle') {
+            oscType = 'sine';
+            freqs = kind === 'alert' ? [659.25, 880, 1174.66, 1318.5] : kind === 'timer' ? [783.99, 1046.5, 1318.5] : [880, 1174.66];
+          } else {
+            freqs = kind === 'alert' ? [523.25, 659.25, 783.99, 1046.5] : kind === 'timer' ? [523.25, 659.25, 783.99] : [659.25, 783.99];
+          }
           freqs.forEach((f, i) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-            osc.type = 'sine';
+            osc.type = oscType;
             osc.frequency.setValueAtTime(f, t + i * 0.09);
             gain.gain.setValueAtTime(0.0001, t + i * 0.09);
             gain.gain.exponentialRampToValueAtTime(kind === 'check' ? 0.055 : 0.11, t + i * 0.09 + 0.02);
@@ -1639,7 +1985,7 @@
       }
 
       function vibratePhone(pattern) {
-        if (!state.notify.vibrate) return;
+        if (!state.notify.vibrate || isInQuietHours()) return;
         try {
           if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern || [160, 80, 160]);
         } catch (e) {}
@@ -1705,6 +2051,10 @@
             await NativeNotif.cancel({ notifications: toCancel });
           }
 
+          const prefs = getPrefs();
+          const discreet = !!prefs.discreetNotif;
+          const allDayMin = Number(prefs.allDayAlertMin) || (8 * 60 + 30);
+
           const toSchedule = [];
           let nextId = 1000;
           state.blocks.forEach(b => {
@@ -1716,8 +2066,8 @@
               const m = b.startMin - 5;
               toSchedule.push({
                 id: nextId++,
-                title: `In 5 min: ${b.title}`,
-                body: firstStep,
+                title: discreet ? '🔒 Task in 5 min' : `In 5 min: ${b.title}`,
+                body: discreet ? 'Open Daily Living to view your schedule.' : firstStep,
                 channelId: 'adhd_schedule',
                 schedule: { on: { hour: Math.floor(m / 60), minute: m % 60 }, repeats: true, allowWhileIdle: true }
               });
@@ -1726,8 +2076,8 @@
               const m = b.startMin;
               toSchedule.push({
                 id: nextId++,
-                title: `Time for: ${b.title}`,
-                body: firstStep,
+                title: discreet ? '🔒 Scheduled Task Now' : `Time for: ${b.title}`,
+                body: discreet ? 'Open Daily Living to view your schedule.' : firstStep,
                 channelId: 'adhd_schedule',
                 schedule: { on: { hour: Math.floor(m / 60), minute: m % 60 }, repeats: true, allowWhileIdle: true }
               });
@@ -1753,13 +2103,13 @@
               const y = dayDate.getFullYear(), mo = dayDate.getMonth(), da = dayDate.getDate();
 
               if (ev.allDay) {
-                const morningMs = new Date(y, mo, da, 8, 30, 0, 0).getTime();
+                const morningMs = new Date(y, mo, da, Math.floor(allDayMin / 60), allDayMin % 60, 0, 0).getTime();
                 if (morningMs > nowMs + 5000) {
                   const titlePrefix = ev.eventType === 'birthday' ? `${meta.icon} Birthday Today: ` : ev.eventType === 'bill' ? `${meta.icon} Due Today: ` : `${meta.icon} Today: `;
                   toSchedule.push({
                     id: apptNotifId++,
-                    title: `${titlePrefix}${ev.title}`,
-                    body: ev.location ? `${ev.location} · ${meta.singular}` : (ev.calendarName ? `${meta.singular} · ${ev.calendarName}` : `All-day ${meta.singular.toLowerCase()}`),
+                    title: discreet ? `🔒 ${meta.singular} Today` : `${titlePrefix}${ev.title}`,
+                    body: discreet ? 'Open Daily Living to view private details.' : (ev.location ? `${ev.location} · ${meta.singular}` : (ev.calendarName ? `${meta.singular} · ${ev.calendarName}` : `All-day ${meta.singular.toLowerCase()}`)),
                     channelId: 'adhd_schedule',
                     schedule: { at: new Date(morningMs), allowWhileIdle: true }
                   });
@@ -1775,8 +2125,8 @@
               if (state.notify.appt30 && evStartMs - 30 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `${meta.icon} In 30 min: ${ev.title}`,
-                  body: `Get ready · ${subBody}`,
+                  title: discreet ? `🔒 ${meta.singular} in 30 min` : `${meta.icon} In 30 min: ${ev.title}`,
+                  body: discreet ? `Starts at ${formatTime(startMin)} · Open app to view.` : `Get ready · ${subBody}`,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs - 30 * 60000), allowWhileIdle: true }
                 });
@@ -1785,8 +2135,8 @@
               if (state.notify.headsUp5 && evStartMs - 5 * 60000 > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `${meta.icon} In 5 min: ${ev.title}`,
-                  body: subBody,
+                  title: discreet ? `🔒 ${meta.singular} in 5 min` : `${meta.icon} In 5 min: ${ev.title}`,
+                  body: discreet ? `Starts at ${formatTime(startMin)} · Open app to view.` : subBody,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs - 5 * 60000), allowWhileIdle: true }
                 });
@@ -1795,8 +2145,8 @@
               if (state.notify.atStart && evStartMs > nowMs + 5000 && apptCount < maxApptNotifs) {
                 toSchedule.push({
                   id: apptNotifId++,
-                  title: `${meta.icon} ${meta.singular}: ${ev.title}`,
-                  body: subBody,
+                  title: discreet ? `🔒 ${meta.singular} Starting Now` : `${meta.icon} ${meta.singular}: ${ev.title}`,
+                  body: discreet ? 'Open Daily Living to view private details.' : subBody,
                   channelId: 'adhd_schedule',
                   schedule: { at: new Date(evStartMs), allowWhileIdle: true }
                 });
@@ -1898,7 +2248,12 @@
 
         playChime('alert');
         vibratePhone(kind === 'headsup' || kind === 'appt30' ? [120, 60, 120] : [200, 90, 200, 90, 200]);
-        showSystemNotification(`${notifPrefix}${item.title}`, sub, `sched-${item.id}-${kind}`);
+        const discreet = !!getPrefs().discreetNotif;
+        showSystemNotification(
+          discreet ? '🔒 Private Schedule Reminder' : `${notifPrefix}${item.title}`,
+          discreet ? 'Open Daily Living to view details.' : sub,
+          `sched-${item.id}-${kind}`
+        );
       }
 
       function checkNewDayReset(notifyUser = true) {
@@ -1935,6 +2290,7 @@
       function checkScheduledAlerts() {
         checkNewDayReset(true);
         const nm = nowMinutes();
+        const allDayMin = Number(getPrefs().allDayAlertMin) || (8 * 60 + 30);
         state.blocks.forEach(b => {
           if (b.done || !b.alerts) return;
           if (state.lowBattery && !b.essential) return;
@@ -1962,7 +2318,7 @@
         getEventsForDate(todayStr, false).forEach(ev => {
           if (ev.alerts === false) return;
           if (ev.allDay) {
-            if (nm === 8 * 60 + 30) {
+            if (nm === allDayMin) {
               const key = `appt_${ev.id}_allday_${todayStr}`;
               if (!state.firedAlerts[key]) {
                 state.firedAlerts[key] = true;
@@ -2328,10 +2684,32 @@
         });
       }
 
+      function getWeekStartDate(d) {
+        const ws = Number(getPrefs().weekStart) || 0;
+        const diff = (d.getDay() - ws + 7) % 7;
+        return addDays(d, -diff);
+      }
+
       function renderHeader() {
         const now = new Date();
+        const prefs = getPrefs();
         document.getElementById('live-date').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-        document.getElementById('live-clock').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        document.getElementById('live-clock').textContent = formatTime(now.getHours() * 60 + now.getMinutes());
+
+        const titleEl = document.getElementById('app-title-heading');
+        if (titleEl) {
+          const uname = String(prefs.userName || '').trim();
+          titleEl.textContent = uname ? `${uname}'s Schedule` : 'Daily Living Schedule';
+        }
+        const step = Number(prefs.shiftStep) || 15;
+        const shiftEl = document.getElementById('shift-late-label');
+        if (shiftEl) {
+          shiftEl.textContent = `+${step}m Shift Day`;
+        }
+        const alertShiftEl = document.getElementById('alert-act-late');
+        if (alertShiftEl) {
+          alertShiftEl.textContent = `+${step}m Shift`;
+        }
 
         const relevant = state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks;
         const done = relevant.filter(b => b.done).length;
@@ -2446,7 +2824,7 @@
           const fmt = cursorDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
           labelEl.textContent = isTodayDate(cursorDate) ? `Today · ${fmt}` : fmt;
         } else if (viewMode === 'weekly') {
-          const weekStart = addDays(cursorDate, -cursorDate.getDay());
+          const weekStart = getWeekStartDate(cursorDate);
           const weekEnd = addDays(weekStart, 6);
           const sFmt = weekStart.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
           const eFmt = weekEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -2691,7 +3069,7 @@
       function renderWeeklyView() {
         const wrap = document.getElementById('panel-weekly-wrap');
         if (!wrap) return;
-        const weekStart = addDays(cursorDate, -cursorDate.getDay());
+        const weekStart = getWeekStartDate(cursorDate);
         const routineCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).length;
         const doneCount = (state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks).filter(b => b.done).length;
 
@@ -2757,13 +3135,14 @@
         if (!wrap) return;
         const year = cursorDate.getFullYear();
         const month = cursorDate.getMonth();
+        const ws = Number(getPrefs().weekStart) || 0;
         const firstDay = new Date(year, month, 1, 12, 0, 0, 0);
-        const startWeekday = firstDay.getDay();
+        const startWeekday = (firstDay.getDay() - ws + 7) % 7;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const selectedKey = toDateKey(cursorDate);
         const todayStr = toDateKey(new Date());
 
-        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const weekdays = ws === 1 ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         let gridHtml = `<div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[var(--muted-foreground)] pb-1">` +
           weekdays.map(w => `<div>${w}</div>`).join('') + `</div>`;
 
@@ -2834,6 +3213,7 @@
         const wrap = document.getElementById('panel-yearly-wrap');
         if (!wrap) return;
         const year = cursorDate.getFullYear();
+        const ws = Number(getPrefs().weekStart) || 0;
         const todayStr = toDateKey(new Date());
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -2842,7 +3222,7 @@
 
         for (let m = 0; m < 12; m++) {
           const firstDay = new Date(year, m, 1, 12, 0, 0, 0);
-          const startWeekday = firstDay.getDay();
+          const startWeekday = (firstDay.getDay() - ws + 7) % 7;
           const daysInMonth = new Date(year, m + 1, 0).getDate();
           let monthCount = 0;
           let cellsHtml = '';
@@ -2949,9 +3329,10 @@
           if (ev) {
             const meta = getEventMeta(ev);
             const curType = getEventType(ev);
+            const allDayMin = Number(getPrefs().allDayAlertMin) || (8 * 60 + 30);
             const d = parseDateKey(ev.date);
             const dateStr = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-            const timeStr = ev.allDay ? 'All day (8:30 AM reminder)' : `${formatTime(ev.startMin)} – ${formatTime(ev.startMin + (ev.duration || 60))} (${formatDuration(ev.duration || 60)})`;
+            const timeStr = ev.allDay ? `All day (${formatTime(allDayMin)} reminder)` : `${formatTime(ev.startMin)} – ${formatTime(ev.startMin + (ev.duration || 60))} (${formatDuration(ev.duration || 60)})`;
             const isCustom = ev._source === 'custom';
             const repLabel = ev.repeat && ev.repeat !== 'none' ? ` · Repeats ${ev.repeat}` : '';
 
@@ -2990,7 +3371,7 @@
 
                 <div class="text-xs text-[var(--muted-foreground)]">
                   ${ev.alerts !== false
-                    ? (ev.allDay ? '🔔 App alert: 8:30 AM on the day' : '🔔 App alerts: 30m before · 5m before · At start')
+                    ? (ev.allDay ? `🔔 App alert: ${formatTime(allDayMin)} on the day` : '🔔 App alerts: 30m before · 5m before · At start')
                     : '🔕 Alerts muted for this event'}
                 </div>
 
@@ -3118,6 +3499,7 @@
         document.getElementById('opt-alert-vibe').checked = !!state.notify.vibrate;
 
         const nm = nowMinutes();
+        const allDayMin = Number(getPrefs().allDayAlertMin) || (8 * 60 + 30);
         const upcoming = [];
         state.blocks
           .filter(b => !b.done && b.alerts && (!state.lowBattery || b.essential))
@@ -3131,7 +3513,7 @@
           .forEach(ev => {
             const meta = getEventMeta(ev);
             if (ev.allDay) {
-              if (8 * 60 + 30 > nm) upcoming.push({ at: 8 * 60 + 30, label: `${meta.icon} Today · ${ev.title}`, colorVar: meta.colorVar });
+              if (allDayMin > nm) upcoming.push({ at: allDayMin, label: `${meta.icon} Today · ${ev.title}`, colorVar: meta.colorVar });
             } else {
               if (state.notify.appt30 && ev.startMin - 30 > nm) upcoming.push({ at: ev.startMin - 30, label: `${meta.icon} 30m · ${ev.title}`, colorVar: meta.colorVar });
               if (state.notify.headsUp5 && ev.startMin - 5 > nm) upcoming.push({ at: ev.startMin - 5, label: `${meta.icon} 5m · ${ev.title}`, colorVar: meta.colorVar });
@@ -3762,7 +4144,7 @@
       });
       document.getElementById('alert-act-late').addEventListener('click', () => {
         document.getElementById('live-alert-banner').classList.add('hidden');
-        shiftRemainingLate(15);
+        shiftRemainingLate(Number(getPrefs().shiftStep) || 15);
       });
 
       document.getElementById('btn-enable-browser-notif').addEventListener('click', async () => {
@@ -3934,7 +4316,7 @@
         renderAll();
         setTimeout(() => scrollToNow(true), 30);
       });
-      document.getElementById('btn-shift-late').addEventListener('click', () => shiftRemainingLate(15));
+      document.getElementById('btn-shift-late').addEventListener('click', () => shiftRemainingLate(Number(getPrefs().shiftStep) || 15));
       document.getElementById('btn-low-battery').addEventListener('click', () => {
         state.lowBattery = !state.lowBattery;
         saveState();
@@ -4000,6 +4382,7 @@
       });
 
       document.getElementById('btn-templates').addEventListener('click', () => {
+        switchSettingsTab('schedule');
         syncSettingsUI();
         document.getElementById('presets-modal').classList.remove('hidden');
       });
@@ -4093,23 +4476,113 @@
         if (dot) dot.classList.toggle('hidden', !show);
       }
 
-      function syncSettingsUI() {
-        const autoUp = document.getElementById('opt-auto-update');
-        if (autoUp) autoUp.checked = state.autoUpdate !== false;
-        const autoReset = document.getElementById('opt-auto-reset');
-        if (autoReset) autoReset.checked = state.autoResetDaily !== false;
-        const compChk = document.getElementById('opt-compact-view');
-        if (compChk) compChk.checked = !!state.compact;
-        document.querySelectorAll('.theme-set-btn').forEach(btn => {
-          const active = (state.theme || 'auto') === btn.dataset.themeSet;
+      function switchSettingsTab(tabName) {
+        const valid = ['look', 'schedule', 'alerts', 'privacy', 'updates'];
+        activeSettingsTab = valid.includes(tabName) ? tabName : 'look';
+        document.querySelectorAll('.stab-btn').forEach(btn => {
+          const active = btn.dataset.stab === activeSettingsTab;
           if (active) {
             btn.classList.add('btn-primary');
-            btn.classList.remove('btn-outline');
+            btn.classList.remove('btn-ghost');
           } else {
             btn.classList.remove('btn-primary');
-            btn.classList.add('btn-outline');
+            btn.classList.add('btn-ghost');
           }
         });
+        document.querySelectorAll('.stab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `stab-panel-${activeSettingsTab}`);
+        });
+      }
+
+      function syncSettingsUI() {
+        const prefs = getPrefs();
+        switchSettingsTab(activeSettingsTab);
+
+        // Tab 1: Look & Feel
+        const nameEl = document.getElementById('opt-user-name');
+        if (nameEl && document.activeElement !== nameEl) nameEl.value = prefs.userName || '';
+        document.querySelectorAll('.theme-set-btn').forEach(btn => {
+          const active = (state.theme || 'auto') === btn.dataset.themeSet;
+          btn.classList.toggle('btn-primary', active);
+          btn.classList.toggle('btn-outline', !active);
+        });
+        document.querySelectorAll('.accent-swatch').forEach(sw => {
+          sw.classList.toggle('is-active', (prefs.accent || 'blue') === sw.dataset.accent);
+        });
+        document.querySelectorAll('.textsize-btn').forEach(btn => {
+          const active = (prefs.textSize || 'normal') === btn.dataset.textsize;
+          btn.classList.toggle('btn-primary', active);
+          btn.classList.toggle('btn-outline', !active);
+        });
+        const compChk = document.getElementById('opt-compact-view');
+        if (compChk) compChk.checked = !!state.compact;
+        const motionChk = document.getElementById('opt-reduce-motion');
+        if (motionChk) motionChk.checked = !!prefs.reduceMotion;
+
+        // Tab 2: Schedule & Day
+        const dayStartEl = document.getElementById('opt-day-start');
+        if (dayStartEl) dayStartEl.value = String(prefs.dayStartHour ?? 7);
+        const dayEndEl = document.getElementById('opt-day-end');
+        if (dayEndEl) dayEndEl.value = String(prefs.dayEndHour ?? 23);
+        const tfEl = document.getElementById('opt-time-format');
+        if (tfEl) tfEl.value = prefs.timeFormat === '24' ? '24' : '12';
+        const wsEl = document.getElementById('opt-week-start');
+        if (wsEl) wsEl.value = String(Number(prefs.weekStart) === 1 ? 1 : 0);
+        const dvEl = document.getElementById('opt-default-view');
+        if (dvEl) dvEl.value = prefs.defaultView || 'daily';
+        const ssEl = document.getElementById('opt-shift-step');
+        if (ssEl) ssEl.value = String(prefs.shiftStep || 15);
+        const autoReset = document.getElementById('opt-auto-reset');
+        if (autoReset) autoReset.checked = state.autoResetDaily !== false;
+
+        // Tab 3: Alerts, Sound & Timer
+        const chimeEl = document.getElementById('opt-chime-style');
+        if (chimeEl) chimeEl.value = prefs.chimeStyle || 'bell';
+        const allDayEl = document.getElementById('opt-allday-time');
+        if (allDayEl) allDayEl.value = String(prefs.allDayAlertMin ?? 510);
+        const defTimerEl = document.getElementById('opt-default-timer');
+        if (defTimerEl) defTimerEl.value = String(prefs.defaultTimerMin ?? 15);
+        const qEnEl = document.getElementById('opt-quiet-enabled');
+        if (qEnEl) qEnEl.checked = !!prefs.quietEnabled;
+        const qStartEl = document.getElementById('opt-quiet-start');
+        if (qStartEl) qStartEl.value = String(prefs.quietStartHour ?? 22);
+        const qEndEl = document.getElementById('opt-quiet-end');
+        if (qEndEl) qEndEl.value = String(prefs.quietEndHour ?? 7);
+        const qRow = document.getElementById('quiet-hours-row');
+        if (qRow) {
+          qRow.style.opacity = prefs.quietEnabled ? '1' : '0.5';
+          qRow.querySelectorAll('select').forEach(s => { s.disabled = !prefs.quietEnabled; });
+        }
+        const sStart = document.getElementById('opt-set-alert-start');
+        if (sStart) sStart.checked = !!state.notify.atStart;
+        const sHeads = document.getElementById('opt-set-alert-heads');
+        if (sHeads) sHeads.checked = !!state.notify.headsUp5;
+        const sAppt30 = document.getElementById('opt-set-alert-appt30');
+        if (sAppt30) sAppt30.checked = state.notify.appt30 !== false;
+        const sVibe = document.getElementById('opt-set-alert-vibe');
+        if (sVibe) sVibe.checked = !!state.notify.vibrate;
+
+        // Tab 4: Privacy & Data
+        const discEl = document.getElementById('opt-discreet-notif');
+        if (discEl) discEl.checked = !!prefs.discreetNotif;
+        const statsEl = document.getElementById('local-storage-stats');
+        if (statsEl) {
+          const taskCount = (state.blocks || []).length;
+          const personalCount = (state.appointments || []).length;
+          const importedCount = ((state.calImport && state.calImport.events) || []).length;
+          const dumpCount = (state.dumps || []).length;
+          let kb = 0;
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY) || '';
+            kb = Math.max(1, Math.round((raw.length * 2) / 1024));
+          } catch (e) {}
+          statsEl.textContent = `Stored locally: ${taskCount} tasks · ${personalCount} personal events · ${importedCount} imported · ${dumpCount} notes (~${kb} KB)`;
+        }
+        if (typeof syncPrivacyUI === 'function') syncPrivacyUI();
+
+        // Tab 5: Updates
+        const autoUp = document.getElementById('opt-auto-update');
+        if (autoUp) autoUp.checked = state.autoUpdate !== false;
         const apkBtn = document.getElementById('btn-install-apk');
         if (apkBtn) {
           apkBtn.classList.toggle('hidden', !isNativeApp);
@@ -4216,9 +4689,22 @@
         }
       }
 
+      const settingsTabsEl = document.getElementById('settings-tabs');
+      if (settingsTabsEl) {
+        settingsTabsEl.addEventListener('click', e => {
+          const btn = e.target.closest('.stab-btn');
+          if (!btn || !btn.dataset.stab) return;
+          switchSettingsTab(btn.dataset.stab);
+        });
+      }
+
       const settingsHeaderBtn = document.getElementById('btn-settings-header');
       if (settingsHeaderBtn) {
         settingsHeaderBtn.addEventListener('click', () => {
+          const dot = document.getElementById('settings-update-dot');
+          if (dot && !dot.classList.contains('hidden')) {
+            switchSettingsTab('updates');
+          }
           syncSettingsUI();
           document.getElementById('presets-modal').classList.remove('hidden');
         });
@@ -4266,9 +4752,43 @@
         });
       }
 
+      // ---- Tab 1: Look & Feel Listeners ----
+      const optUserNameEl = document.getElementById('opt-user-name');
+      if (optUserNameEl) {
+        const updateName = () => {
+          const prefs = getPrefs();
+          prefs.userName = optUserNameEl.value.slice(0, 28);
+          saveState();
+          renderHeader();
+        };
+        optUserNameEl.addEventListener('input', updateName);
+        optUserNameEl.addEventListener('change', updateName);
+      }
+
       document.querySelectorAll('.theme-set-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.theme = btn.dataset.themeSet;
+          saveState();
+          applyTheme();
+          syncSettingsUI();
+        });
+      });
+
+      const accentPickerEl = document.getElementById('accent-picker');
+      if (accentPickerEl) {
+        accentPickerEl.addEventListener('click', e => {
+          const sw = e.target.closest('.accent-swatch');
+          if (!sw || !sw.dataset.accent) return;
+          getPrefs().accent = sw.dataset.accent;
+          saveState();
+          applyTheme();
+          syncSettingsUI();
+        });
+      }
+
+      document.querySelectorAll('.textsize-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          getPrefs().textSize = btn.dataset.textsize || 'normal';
           saveState();
           applyTheme();
           syncSettingsUI();
@@ -4285,6 +4805,84 @@
         });
       }
 
+      const optReduceMotionEl = document.getElementById('opt-reduce-motion');
+      if (optReduceMotionEl) {
+        optReduceMotionEl.addEventListener('change', () => {
+          getPrefs().reduceMotion = optReduceMotionEl.checked;
+          saveState();
+          applyTheme();
+          showToast(optReduceMotionEl.checked ? 'Calm low-motion mode enabled.' : 'Standard animations restored.');
+        });
+      }
+
+      // ---- Tab 2: Schedule & Day Listeners ----
+      const optDayStartEl = document.getElementById('opt-day-start');
+      const optDayEndEl = document.getElementById('opt-day-end');
+      function handleDayHoursChange() {
+        const prefs = getPrefs();
+        let sH = parseInt(optDayStartEl ? optDayStartEl.value : prefs.dayStartHour, 10);
+        let eH = parseInt(optDayEndEl ? optDayEndEl.value : prefs.dayEndHour, 10);
+        if (!Number.isFinite(sH)) sH = 7;
+        if (!Number.isFinite(eH)) eH = 23;
+        if (eH <= sH + 4) {
+          eH = Math.min(24, sH + 6);
+          if (optDayEndEl) optDayEndEl.value = String(eH);
+        }
+        prefs.dayStartHour = sH;
+        prefs.dayEndHour = eH;
+        saveState();
+        applyTheme();
+        populateStartSelect();
+        renderAll();
+        showToast(`Timeline hours set to ${formatShortHour(sH * 60)} – ${formatShortHour(eH * 60)}.`);
+      }
+      if (optDayStartEl) optDayStartEl.addEventListener('change', handleDayHoursChange);
+      if (optDayEndEl) optDayEndEl.addEventListener('change', handleDayHoursChange);
+
+      const optTimeFmtEl = document.getElementById('opt-time-format');
+      if (optTimeFmtEl) {
+        optTimeFmtEl.addEventListener('change', () => {
+          getPrefs().timeFormat = optTimeFmtEl.value === '24' ? '24' : '12';
+          saveState();
+          populateStartSelect();
+          renderAll();
+          syncSettingsUI();
+          showToast(`Switched to ${optTimeFmtEl.value}-hour clock.`);
+        });
+      }
+
+      const optWeekStartEl = document.getElementById('opt-week-start');
+      if (optWeekStartEl) {
+        optWeekStartEl.addEventListener('change', () => {
+          getPrefs().weekStart = parseInt(optWeekStartEl.value, 10) === 1 ? 1 : 0;
+          saveState();
+          renderActiveScheduleView();
+          showToast(getPrefs().weekStart === 1 ? 'Weeks now start on Monday.' : 'Weeks now start on Sunday.');
+        });
+      }
+
+      const optDefViewEl = document.getElementById('opt-default-view');
+      if (optDefViewEl) {
+        optDefViewEl.addEventListener('change', () => {
+          const val = optDefViewEl.value;
+          if (['daily', 'weekly', 'monthly', 'yearly'].includes(val)) {
+            getPrefs().defaultView = val;
+            saveState();
+            showToast(`App will open to ${val.charAt(0).toUpperCase() + val.slice(1)} view next time.`);
+          }
+        });
+      }
+
+      const optShiftStepEl = document.getElementById('opt-shift-step');
+      if (optShiftStepEl) {
+        optShiftStepEl.addEventListener('change', () => {
+          getPrefs().shiftStep = parseInt(optShiftStepEl.value, 10) || 15;
+          saveState();
+          renderHeader();
+          showToast(`Shift Day button set to +${getPrefs().shiftStep}m.`);
+        });
+      }
+
       const autoResetEl = document.getElementById('opt-auto-reset');
       if (autoResetEl) {
         autoResetEl.checked = state.autoResetDaily !== false;
@@ -4292,6 +4890,115 @@
           state.autoResetDaily = autoResetEl.checked;
           saveState();
           showToast(state.autoResetDaily ? 'Tasks will auto-reset each new day.' : 'Daily auto-reset turned off.');
+        });
+      }
+
+      // ---- Tab 3: Alerts, Sound & Timer Listeners ----
+      const optChimeStyleEl = document.getElementById('opt-chime-style');
+      if (optChimeStyleEl) {
+        optChimeStyleEl.addEventListener('change', () => {
+          const style = optChimeStyleEl.value || 'bell';
+          getPrefs().chimeStyle = style;
+          state.notify.sound = style !== 'silent';
+          saveState();
+          renderAlertsPanel();
+          if (style !== 'silent') playChime('alert', true);
+          else showToast('Alert chimes set to Silent (visual only).');
+        });
+      }
+
+      const btnPreviewChime = document.getElementById('btn-preview-chime');
+      if (btnPreviewChime) {
+        btnPreviewChime.addEventListener('click', () => {
+          if (getPrefs().chimeStyle === 'silent') {
+            showToast('Chime is set to Silent — pick Bell, Marimba, or Sparkle to hear it.');
+            return;
+          }
+          playChime('alert', true);
+        });
+      }
+
+      const optAllDayTimeEl = document.getElementById('opt-allday-time');
+      if (optAllDayTimeEl) {
+        optAllDayTimeEl.addEventListener('change', () => {
+          const mins = parseInt(optAllDayTimeEl.value, 10) || 510;
+          getPrefs().allDayAlertMin = mins;
+          saveState();
+          renderAll();
+          showToast(`All-day birthday & event reminders set for ${formatTime(mins)}.`);
+        });
+      }
+
+      const optDefTimerEl = document.getElementById('opt-default-timer');
+      if (optDefTimerEl) {
+        optDefTimerEl.addEventListener('change', () => {
+          const mins = parseInt(optDefTimerEl.value, 10) || 15;
+          getPrefs().defaultTimerMin = mins;
+          saveState();
+          if (!timer.running) setTimer(mins, false);
+          showToast(`Default focus timer set to ${mins} min.`);
+        });
+      }
+
+      const optQuietEnEl = document.getElementById('opt-quiet-enabled');
+      const optQuietStartEl = document.getElementById('opt-quiet-start');
+      const optQuietEndEl = document.getElementById('opt-quiet-end');
+      function handleQuietChange() {
+        const prefs = getPrefs();
+        if (optQuietEnEl) prefs.quietEnabled = optQuietEnEl.checked;
+        if (optQuietStartEl) prefs.quietStartHour = parseInt(optQuietStartEl.value, 10);
+        if (optQuietEndEl) prefs.quietEndHour = parseInt(optQuietEndEl.value, 10);
+        saveState();
+        syncSettingsUI();
+      }
+      if (optQuietEnEl) optQuietEnEl.addEventListener('change', () => {
+        handleQuietChange();
+        showToast(optQuietEnEl.checked ? 'Quiet hours enabled.' : 'Quiet hours turned off.');
+      });
+      if (optQuietStartEl) optQuietStartEl.addEventListener('change', handleQuietChange);
+      if (optQuietEndEl) optQuietEndEl.addEventListener('change', handleQuietChange);
+
+      ['opt-set-alert-start', 'opt-set-alert-heads', 'opt-set-alert-appt30', 'opt-set-alert-vibe'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('change', () => {
+          if (id === 'opt-set-alert-start') state.notify.atStart = el.checked;
+          if (id === 'opt-set-alert-heads') state.notify.headsUp5 = el.checked;
+          if (id === 'opt-set-alert-appt30') state.notify.appt30 = el.checked;
+          if (id === 'opt-set-alert-vibe') state.notify.vibrate = el.checked;
+          saveState();
+          renderHeader();
+          renderAlertsPanel();
+        });
+      });
+
+      // ---- Tab 4: Discreet Lock-Screen Alerts Listener ----
+      const optDiscreetEl = document.getElementById('opt-discreet-notif');
+      if (optDiscreetEl) {
+        optDiscreetEl.addEventListener('change', () => {
+          getPrefs().discreetNotif = optDiscreetEl.checked;
+          saveState();
+          showToast(optDiscreetEl.checked ? 'Lock-screen alerts will hide private titles.' : 'Lock-screen alerts will show event titles.');
+        });
+      }
+
+      // ---- Tab 5: Reset Preferences Listener ----
+      const btnResetPrefs = document.getElementById('btn-reset-prefs');
+      if (btnResetPrefs) {
+        btnResetPrefs.addEventListener('click', () => {
+          if (!confirm('Reset appearance, clock, timer, and alert preferences to defaults?\n\nYour tasks, appointments, birthdays, and PIN will stay untouched.')) return;
+          state.prefs = Object.assign({}, DEFAULT_PREFS);
+          state.theme = 'auto';
+          state.compact = false;
+          state.autoResetDaily = true;
+          state.autoUpdate = true;
+          saveState();
+          applyTheme();
+          populateStartSelect();
+          if (!timer.running) setTimer(DEFAULT_PREFS.defaultTimerMin, false);
+          renderAll();
+          syncSettingsUI();
+          showToast('Settings reset to defaults (tasks & events kept safe).');
         });
       }
 
@@ -4570,9 +5277,13 @@
                 return;
               }
               state = Object.assign(loadState(), restored);
+              state.prefs = Object.assign({}, DEFAULT_PREFS, restored.prefs || {});
               saveState();
+              applyTheme();
+              populateStartSelect();
               initCalendarImportUI();
               renderAll();
+              syncSettingsUI();
               document.getElementById('presets-modal').classList.add('hidden');
               playChime('check');
               showToast('Private backup restored on this device!');
@@ -4659,6 +5370,7 @@
         });
       }
 
+      applyTheme();
       populateStartSelect();
       syncPrivacyUI();
       if (hasPinEnabled()) lockApp();
