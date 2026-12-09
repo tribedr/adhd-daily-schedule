@@ -814,6 +814,141 @@
       background: color-mix(in srgb, var(--success) 12%, var(--card));
       animation: pickPulse 380ms ease;
     }
+
+    /* Floating +XP / Reaction Popups */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
+    }
+    .float-xp {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      animation: floatUpFade 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Interactive Companion Buddy */
+    @keyframes buddyHop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.16) translateY(-7px) rotate(-4deg); }
+      65% { transform: scale(0.96) translateY(0) rotate(3deg); }
+      100% { transform: scale(1) translateY(0) rotate(0); }
+    }
+    .buddy-stage {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--primary) 24%, var(--card)), color-mix(in srgb, var(--chart-2) 14%, var(--background)));
+      border: 1.5px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+    .buddy-stage:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .buddy-stage.is-hopping {
+      animation: buddyHop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Mini Quest Cards */
+    .quest-card {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 110ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .quest-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+    .quest-card:active { transform: scale(0.98); }
+    .quest-card.is-done {
+      border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+      background-color: color-mix(in srgb, var(--success) 10%, var(--card));
+      opacity: 0.78;
+    }
+
+    /* Ambient Soundscape Pills */
+    .sound-pill {
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      border-radius: 9999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 110ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+    .sound-pill:active { transform: scale(0.95); }
+    .sound-pill.is-active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+
+    /* Unlockable Cozy Badges */
+    .badge-tile {
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .badge-tile.is-locked {
+      opacity: 0.48;
+      filter: grayscale(0.85);
+    }
+    .badge-tile.is-unlocked {
+      border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+      background-color: color-mix(in srgb, var(--warning) 10%, var(--card));
+    }
+
+    /* Task Emoji Icon Chips */
+    .emoji-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 100ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+    .emoji-chip:active { transform: scale(0.92); }
+    .emoji-chip.is-active {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 18%, var(--card));
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[var(--background)] text-[var(--foreground)] pb-20 lg:pb-6">
@@ -913,6 +1048,13 @@
           <span>Pick Next</span>
         </button>
 
+        <button id="btn-mini-quests" type="button" title="Quick 2-minute daily boosts to earn buddy XP!"
+          class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+          style="border-color: color-mix(in srgb, var(--success) 50%, var(--border)); color: var(--success);">
+          <span aria-hidden="true">⚡</span>
+          <span>Mini Quests</span>
+        </button>
+
         <button id="btn-edit-all" type="button" title="Edit, add, or remove any tasks in your daily schedule"
           class="btn-outline shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
           style="border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); color: var(--primary);">
@@ -956,7 +1098,7 @@
         </button>
       </div>
 
-      <!-- Interactive Daily Check-In Strip (Vibe, Water & Wins) -->
+      <!-- Interactive Daily Check-In Strip (Vibe, Water, Buddy & Wins) -->
       <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar pt-1">
         <div id="vibe-picker" class="flex items-center gap-1 shrink-0" aria-label="Today's Energy Check-In">
           <span class="text-xs text-[var(--muted-foreground)] font-medium shrink-0">Vibe:</span>
@@ -977,7 +1119,13 @@
               class="px-2 py-1 text-xs text-[var(--muted-foreground)] border-l border-[var(--border)] cursor-pointer">−</button>
           </div>
 
-          <button id="btn-wins-pill" type="button" title="View your wins & daily streak"
+          <button id="btn-buddy-pill" type="button" title="Boop your daily buddy & open Mini Quests!"
+            class="vibe-btn shrink-0 font-mono tabular-nums" style="border-color: color-mix(in srgb, var(--success) 50%, var(--border));">
+            <span id="buddy-pill-icon" aria-hidden="true">🌱</span>
+            <span id="buddy-pill-label">Lv.1</span>
+          </button>
+
+          <button id="btn-wins-pill" type="button" title="View your wins, badges & daily streak"
             class="vibe-btn shrink-0 font-mono tabular-nums" style="border-color: color-mix(in srgb, var(--warning) 50%, var(--border));">
             <span aria-hidden="true">⭐</span>
             <span id="wins-count-label">0 wins</span>
@@ -1104,6 +1252,59 @@
                   <button id="btn-breath-exit" type="button" class="btn-outline rounded-xl py-2 px-3 text-xs font-medium cursor-pointer">Timer</button>
                 </div>
               </div>
+            </div>
+
+            <!-- Offline Ambient Focus Soundscapes -->
+            <div class="pt-2.5 border-t border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-[var(--muted-foreground)]">🎧 Focus Sound</span>
+                <span id="soundscape-status-label" class="text-xs font-mono text-[var(--muted-foreground)]">Off</span>
+              </div>
+              <div class="soundscape-bar flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-sound="off" class="sound-pill is-active">Off</button>
+                <button type="button" data-sound="brown" class="sound-pill">🌊 Brown</button>
+                <button type="button" data-sound="rain" class="sound-pill">🌧️ Rain</button>
+                <button type="button" data-sound="cozy" class="sound-pill">🔥 Cozy</button>
+                <button type="button" data-sound="drone" class="sound-pill">🎐 Calm</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Daily Buddy & Mini Quests Card -->
+          <section id="buddy-quests-card" class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Daily Buddy & Quests</h2>
+              <div id="buddy-selector" class="flex items-center gap-1">
+                <button type="button" data-buddy="plant" class="emoji-chip" title="Sprout Garden">🌱</button>
+                <button type="button" data-buddy="cat" class="emoji-chip" title="Cozy Cat">🐱</button>
+                <button type="button" data-buddy="fox" class="emoji-chip" title="Pocket Fox">🦊</button>
+                <button type="button" data-buddy="turtle" class="emoji-chip" title="Calm Turtle">🐢</button>
+                <button type="button" data-buddy="butterfly" class="emoji-chip" title="Butterfly">🦋</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="btn-buddy-boop" type="button" title="Tap to pet / cheer up your buddy!" class="buddy-stage">
+                <span id="buddy-avatar-emoji">🌱</span>
+              </button>
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span id="buddy-stage-name" class="font-semibold truncate">Little Sprout · Lv.1</span>
+                  <span id="buddy-xp-text" class="font-mono text-[var(--muted-foreground)] shrink-0">0 XP</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--border) 75%, transparent);">
+                  <div id="buddy-xp-bar" class="h-full rounded-full" style="width: 8%; background: linear-gradient(90deg, var(--chart-2), var(--primary)); transition: width 320ms ease;"></div>
+                </div>
+                <p id="buddy-speech" class="text-xs text-[var(--muted-foreground)] leading-snug">Tap me anytime for a gentle cheer!</p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-[var(--muted-foreground)]">⚡ Quick 2-Min Mini Quests</span>
+                <button id="btn-shuffle-quests" type="button" class="btn-ghost rounded-lg px-2 py-0.5 text-xs font-medium cursor-pointer">↻ Shuffle</button>
+              </div>
+              <div id="mini-quests-list" class="space-y-1.5"></div>
             </div>
           </section>
         </div>
@@ -1242,6 +1443,25 @@
           <label for="f-title" class="text-xs font-medium text-[var(--muted-foreground)]">Task Name</label>
           <input id="f-title" type="text" required placeholder="e.g., Wash dishes, Take meds, Short walk"
             class="w-full rounded-xl px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+
+        <div class="space-y-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)] block">Quick Icon (optional)</span>
+          <input type="hidden" id="f-emoji" value="" />
+          <div id="f-emoji-picker" class="flex items-center gap-1 flex-wrap">
+            <button type="button" data-femoji="" class="emoji-chip is-active text-xs" title="No icon">—</button>
+            <button type="button" data-femoji="💊" class="emoji-chip" title="Meds">💊</button>
+            <button type="button" data-femoji="💧" class="emoji-chip" title="Water">💧</button>
+            <button type="button" data-femoji="🍳" class="emoji-chip" title="Meal">🍳</button>
+            <button type="button" data-femoji="🚿" class="emoji-chip" title="Self-care">🚿</button>
+            <button type="button" data-femoji="🧹" class="emoji-chip" title="Tidy">🧹</button>
+            <button type="button" data-femoji="🧺" class="emoji-chip" title="Laundry">🧺</button>
+            <button type="button" data-femoji="🛒" class="emoji-chip" title="Groceries">🛒</button>
+            <button type="button" data-femoji="🚶" class="emoji-chip" title="Walk">🚶</button>
+            <button type="button" data-femoji="🎨" class="emoji-chip" title="Hobby">🎨</button>
+            <button type="button" data-femoji="🎧" class="emoji-chip" title="Rest">🎧</button>
+            <button type="button" data-femoji="🐶" class="emoji-chip" title="Pets">🐶</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -1935,10 +2155,18 @@
             <span id="focus-timer-state" class="text-xs text-[var(--muted-foreground)]">Ready</span>
           </div>
         </div>
-        <div class="flex items-center justify-center gap-2 flex-wrap">
+        <div class="flex items-center justify-center gap-1.5 flex-wrap">
           <button id="focus-timer-toggle" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Start Timer</button>
+          <button id="focus-timer-2m" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer" style="border-color: color-mix(in srgb, var(--chart-2) 50%, var(--border)); color: var(--chart-2);">🚀 Just 2m</button>
           <button id="focus-timer-plus5" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-medium cursor-pointer">+5m</button>
           <button id="focus-timer-reset" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-medium cursor-pointer">Reset</button>
+        </div>
+        <div class="soundscape-bar flex items-center justify-center gap-1.5 flex-wrap pt-1">
+          <button type="button" data-sound="off" class="sound-pill is-active">🔇 Off</button>
+          <button type="button" data-sound="brown" class="sound-pill">🌊 Brown</button>
+          <button type="button" data-sound="rain" class="sound-pill">🌧️ Rain</button>
+          <button type="button" data-sound="cozy" class="sound-pill">🔥 Cozy</button>
+          <button type="button" data-sound="drone" class="sound-pill">🎐 Calm</button>
         </div>
       </div>
 
@@ -1982,11 +2210,11 @@
     </div>
   </div>
 
-  <!-- Interactive Daily Wins & Encouragement Modal -->
+  <!-- Interactive Daily Wins & Cozy Badges Modal -->
   <div id="wins-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
-    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="wins-heading">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="wins-heading">
       <div class="flex items-center justify-between gap-2">
-        <h3 id="wins-heading" class="text-base font-semibold">⭐ Today's Wins & Check-In</h3>
+        <h3 id="wins-heading" class="text-base font-semibold">⭐ Wins, Buddy & Cozy Badges</h3>
         <button id="wins-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -1995,6 +2223,35 @@
       <div class="flex items-center justify-end gap-2">
         <button id="btn-wins-celebrate" type="button" class="btn-outline rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer">🎉 High-Five Myself</button>
         <button id="wins-done" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Keep Going</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Buddy & Mini Quests Modal (Quick Mobile & Header Hub) -->
+  <div id="quests-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" style="background-color: rgba(0,0,0,0.5);">
+    <div class="surface-card rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="quests-modal-heading">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="quests-modal-heading" class="text-base font-semibold">⚡ Daily Buddy & Mini Quests</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Quick 2-minute boosts that level up your buddy!</p>
+        </div>
+        <button id="quests-modal-close" type="button" class="btn-ghost rounded-lg p-1.5 cursor-pointer" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="quests-modal-buddy-wrap" class="surface-subtle rounded-xl p-3.5 space-y-2.5"></div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-[var(--muted-foreground)]">Today's 2-Minute Boosts</span>
+          <button id="btn-modal-shuffle-quests" type="button" class="btn-outline rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer">↻ New Quests</button>
+        </div>
+        <div id="modal-quests-list" class="space-y-2"></div>
+      </div>
+
+      <div class="flex items-center justify-end pt-1">
+        <button id="quests-modal-done" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer">Done</button>
       </div>
     </div>
   </div>
@@ -2059,6 +2316,105 @@
         foggy:     { icon: '☁️', label: 'Foggy',     msg: 'Brain fog is totally okay. Try the 🎲 Pick Next spinner or a 5-min timer!' },
         low:       { icon: '🪫', label: 'Low Battery', msg: 'Be gentle with yourself today. Meals, water & rest count as full wins.' }
       };
+
+      const BUDDY_SPECIES = {
+        plant: {
+          name: 'Sprout',
+          stages: [
+            { minXp: 0,   emoji: '🌱', title: 'Tiny Sprout' },
+            { minXp: 40,  emoji: '🌿', title: 'Leafy Friend' },
+            { minXp: 100, emoji: '🪴', title: 'Cozy Potted Plant' },
+            { minXp: 180, emoji: '🌷', title: 'Happy Bloom' },
+            { minXp: 280, emoji: '🌸', title: 'Radiant Garden' }
+          ]
+        },
+        cat: {
+          name: 'Mochi Cat',
+          stages: [
+            { minXp: 0,   emoji: '🐱', title: 'Sleepy Kitten' },
+            { minXp: 40,  emoji: '😺', title: 'Curious Kitty' },
+            { minXp: 100, emoji: '😸', title: 'Purring Pal' },
+            { minXp: 180, emoji: '😻', title: 'Cozy Whiskers' },
+            { minXp: 280, emoji: '👑', title: 'Royal Loaf' }
+          ]
+        },
+        fox: {
+          name: 'Pip Fox',
+          stages: [
+            { minXp: 0,   emoji: '🦊', title: 'Curious Cub' },
+            { minXp: 40,  emoji: '🐾', title: 'Playful Paws' },
+            { minXp: 100, emoji: '🦊', title: 'Clever Fox' },
+            { minXp: 180, emoji: '✨', title: 'Starlight Fox' },
+            { minXp: 280, emoji: '🌟', title: 'Aurora Spirit' }
+          ]
+        },
+        turtle: {
+          name: 'Moss Turtle',
+          stages: [
+            { minXp: 0,   emoji: '🥚', title: 'Cozy Hatchling' },
+            { minXp: 40,  emoji: '🐢', title: 'Steady Stepper' },
+            { minXp: 100, emoji: '🐢', title: 'Calm Explorer' },
+            { minXp: 180, emoji: '🌊', title: 'Wave Glider' },
+            { minXp: 280, emoji: '🏝️', title: 'Zen Guardian' }
+          ]
+        },
+        butterfly: {
+          name: 'Flutter',
+          stages: [
+            { minXp: 0,   emoji: '🐛', title: 'Lil Caterpillar' },
+            { minXp: 40,  emoji: '🍃', title: 'Snug Chrysalis' },
+            { minXp: 100, emoji: '🦋', title: 'Gentle Wings' },
+            { minXp: 180, emoji: '🦋', title: 'Sun Dancer' },
+            { minXp: 280, emoji: '🌈', title: 'Rainbow Monarch' }
+          ]
+        }
+      };
+
+      const BUDDY_CHEERS = [
+        'Unclench your jaw, drop your shoulders, take one slow sip of water.',
+        'Just 2 minutes counts! Starting is always the hardest part.',
+        'Done imperfectly is 100x better than stuck waiting for perfection.',
+        'Rest is NOT laziness — your brain needs recharge time to work!',
+        'You don\'t have to do the whole day at once. Just this next tiny step.',
+        'Fed is best! A snack plate or toast totally counts as a real meal.',
+        'One dish, one text, or one deep breath — tiny wins grow fast!',
+        'Proud of you for checking in today. Showing up is already a win!',
+        'Feeling frozen? Try the 🎲 Pick Next spinner or put on 🌊 Brown Noise.',
+        'Your pace is allowed to be gentle today.',
+        'High-five! Every tiny checkmark helps me grow!',
+        'Step near a window or stretch your arms up for 10 seconds — instant reset!'
+      ];
+
+      const MINI_QUEST_POOL = [
+        { id: 'q_water',    icon: '💧', text: 'Drink a quick glass of water right now', xp: 15 },
+        { id: 'q_trash',    icon: '🗑️', text: 'Toss 5 pieces of obvious trash or wrappers', xp: 15 },
+        { id: 'q_dishes',   icon: '🍽️', text: 'Carry 3 stray cups or dishes to the sink', xp: 15 },
+        { id: 'q_sunlight', icon: '🪟', text: 'Open a curtain or get 2 mins of fresh air', xp: 15 },
+        { id: 'q_stretch',  icon: '🧘', text: 'Roll shoulders back & stretch for 30 sec', xp: 15 },
+        { id: 'q_clothes',  icon: '👕', text: 'Put 5 floor/chair clothes in a hamper or pile', xp: 15 },
+        { id: 'q_bed',      icon: '🛏️', text: 'Pull blanket up loosely (doesn\'t need to be neat!)', xp: 15 },
+        { id: 'q_text',     icon: '💬', text: 'Send 1 friendly text or reply to 1 message', xp: 15 },
+        { id: 'q_music',    icon: '🎵', text: 'Put on 1 favorite song to boost momentum', xp: 15 },
+        { id: 'q_surface',  icon: '✨', text: 'Clear just 1 tiny surface (nightstand or counter)', xp: 15 },
+        { id: 'q_snack',    icon: '🍎', text: 'Grab an easy brain-fuel snack', xp: 15 },
+        { id: 'q_breathe',  icon: '🌬️', text: 'Take 3 slow belly breaths with eyes closed', xp: 15 }
+      ];
+
+      const COZY_BADGES = [
+        { id: 'first_win',     icon: '🌟', name: 'First Spark',    desc: 'Complete your first task' },
+        { id: 'hydration',     icon: '💧', name: 'Hydration Hero', desc: 'Log 8 glasses of water' },
+        { id: 'focus_starter', icon: '🎯', name: 'Focus Starter',  desc: 'Use Focus Mode or 2m rule' },
+        { id: 'quest_crusher', icon: '⚡', name: 'Quest Crusher',  desc: 'Finish a 2-min Mini Quest' },
+        { id: 'calm_mind',     icon: '🌬️', name: 'Calm Reset',     desc: 'Try Box Breathing or Soundscape' },
+        { id: 'beat_freeze',   icon: '🎲', name: 'Beat the Freeze',desc: 'Spin Pick Next For Me' },
+        { id: 'halfway',       icon: '🔥', name: 'Halfway Star',   desc: 'Hit 50% of today\'s tasks' },
+        { id: 'full_day',      icon: '👑', name: 'Day Champion',   desc: 'Finish 100% of today\'s tasks' }
+      ];
+
+      function blockDisplayTitle(b) {
+        if (!b) return '';
+        return b.emoji ? `${b.emoji} ${b.title}` : b.title;
+      }
 
       const CATEGORIES = {
         care:  { label: 'Self-Care & Meals',   colorVar: '--chart-2' },
@@ -2397,19 +2753,40 @@
         queueNativeSync();
       }
 
+      function pickRandomQuests(count = 3, excludeIds = []) {
+        const pool = MINI_QUEST_POOL.filter(q => !excludeIds.includes(q.id));
+        const src = pool.length >= count ? pool.slice() : MINI_QUEST_POOL.slice();
+        for (let i = src.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = src[i]; src[i] = src[j]; src[j] = tmp;
+        }
+        return src.slice(0, count).map(q => ({ id: q.id, icon: q.icon, text: q.text, xp: q.xp, done: false }));
+      }
+
       function getCheckIn() {
         if (!state.checkIn || typeof state.checkIn !== 'object') {
           state.checkIn = { mood: '', water: 0, daysVisited: 1, milestone50: false, milestone100: false };
         }
-        return state.checkIn;
+        const ci = state.checkIn;
+        if (!ci.buddy || !BUDDY_SPECIES[ci.buddy]) ci.buddy = 'plant';
+        if (typeof ci.xp !== 'number' || !Number.isFinite(ci.xp)) ci.xp = 0;
+        if (!Array.isArray(ci.badges)) ci.badges = [];
+        const tk = todayKey();
+        if (!Array.isArray(ci.quests) || ci.quests.length === 0 || ci.questDay !== tk) {
+          ci.quests = pickRandomQuests(3);
+          ci.questDay = tk;
+        }
+        return ci;
       }
 
       function getTodayWinsCount() {
+        const ci = getCheckIn();
         const doneTasks = (state.blocks || []).filter(b => b.done).length;
         const doneSteps = (state.blocks || []).reduce((acc, b) => acc + (b.steps || []).filter(s => s.done).length, 0);
         const doneDumps = (state.dumps || []).filter(d => d.done).length;
-        const waterBonus = Math.min(8, Number(getCheckIn().water) || 0);
-        return doneTasks + doneSteps + doneDumps + waterBonus;
+        const doneQuests = (ci.quests || []).filter(q => q.done).length;
+        const waterBonus = Math.min(8, Number(ci.water) || 0);
+        return doneTasks + doneSteps + doneDumps + doneQuests + waterBonus;
       }
 
       function getThemeEntry(id) {
@@ -2571,23 +2948,332 @@
         } catch (e) {}
       }
 
+      function spawnFloatXP(label, originEl = null) {
+        const prefs = getPrefs();
+        if (prefs.reduceMotion) return;
+        let cx = window.innerWidth / 2;
+        let cy = window.innerHeight * 0.35;
+        if (originEl && typeof originEl.getBoundingClientRect === 'function') {
+          const r = originEl.getBoundingClientRect();
+          if (r.width || r.height) {
+            cx = r.left + r.width / 2;
+            cy = r.top + 6;
+          }
+        }
+        const el = document.createElement('div');
+        el.className = 'float-xp';
+        el.textContent = label;
+        el.style.left = Math.max(48, Math.min(window.innerWidth - 48, cx)) + 'px';
+        el.style.top = Math.max(36, Math.min(window.innerHeight - 60, cy)) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+
+      function getBuddyLevelInfo() {
+        const ci = getCheckIn();
+        const spec = BUDDY_SPECIES[ci.buddy] || BUDDY_SPECIES.plant;
+        const xp = Math.max(0, Number(ci.xp) || 0);
+        let stageIdx = 0;
+        for (let i = 0; i < spec.stages.length; i++) {
+          if (xp >= spec.stages[i].minXp) stageIdx = i;
+        }
+        const cur = spec.stages[stageIdx];
+        const next = spec.stages[stageIdx + 1] || null;
+        const pct = next
+          ? Math.max(8, Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)))
+          : 100;
+        const level = Math.floor(xp / 35) + 1;
+        return { spec, stageIdx, cur, next, xp, pct, level };
+      }
+
+      function unlockBadge(badgeId, originEl = null) {
+        const ci = getCheckIn();
+        if (ci.badges.includes(badgeId)) return false;
+        const meta = COZY_BADGES.find(b => b.id === badgeId);
+        if (!meta) return false;
+        ci.badges.push(badgeId);
+        saveState();
+        launchCelebration(originEl, 28);
+        showToast(`🏆 Badge Unlocked: ${meta.icon} ${meta.name}!`);
+        return true;
+      }
+
+      function awardXP(amount, originEl = null, customLabel = null) {
+        if (!amount || amount <= 0) return;
+        const ci = getCheckIn();
+        const prev = getBuddyLevelInfo();
+        ci.xp = (Number(ci.xp) || 0) + amount;
+        saveState();
+        spawnFloatXP(customLabel || `+${amount} ✨`, originEl);
+        const nowInfo = getBuddyLevelInfo();
+        renderBuddyAndQuests();
+        if (nowInfo.stageIdx > prev.stageIdx) {
+          launchCelebration(document.getElementById('btn-buddy-boop') || originEl, 36);
+          playChime('timer');
+          showToast(`${nowInfo.cur.emoji} Your buddy evolved into ${nowInfo.cur.title}!`);
+        } else if (nowInfo.level > prev.level) {
+          showToast(`${nowInfo.cur.emoji} Buddy reached Level ${nowInfo.level}!`);
+        }
+      }
+
+      let lastCheerIdx = -1;
+      function boopBuddy(originEl = null) {
+        const info = getBuddyLevelInfo();
+        let nextIdx = Math.floor(Math.random() * BUDDY_CHEERS.length);
+        if (nextIdx === lastCheerIdx) nextIdx = (nextIdx + 1) % BUDDY_CHEERS.length;
+        lastCheerIdx = nextIdx;
+        const msg = BUDDY_CHEERS[nextIdx];
+        const speech = document.getElementById('buddy-speech');
+        if (speech) speech.textContent = msg;
+        const mSpeech = document.getElementById('modal-buddy-speech');
+        if (mSpeech) mSpeech.textContent = msg;
+        const btn = originEl || document.getElementById('btn-buddy-boop');
+        if (btn) {
+          btn.classList.remove('is-hopping');
+          void btn.offsetWidth;
+          btn.classList.add('is-hopping');
+        }
+        playMicroSound('water');
+        const hearts = ['💛', '✨', '💚', '🌟', info.cur.emoji];
+        spawnFloatXP(hearts[Math.floor(Math.random() * hearts.length)], btn);
+      }
+
+      function renderBuddyAndQuests() {
+        const ci = getCheckIn();
+        const info = getBuddyLevelInfo();
+
+        const pIcon = document.getElementById('buddy-pill-icon');
+        if (pIcon) pIcon.textContent = info.cur.emoji;
+        const pLbl = document.getElementById('buddy-pill-label');
+        if (pLbl) pLbl.textContent = `Lv.${info.level}`;
+
+        const av = document.getElementById('buddy-avatar-emoji');
+        if (av) av.textContent = info.cur.emoji;
+        const stName = document.getElementById('buddy-stage-name');
+        if (stName) stName.textContent = `${info.cur.title} · Lv.${info.level}`;
+        const xpTxt = document.getElementById('buddy-xp-text');
+        if (xpTxt) xpTxt.textContent = info.next ? `${info.xp}/${info.next.minXp} XP` : `${info.xp} XP · MAX`;
+        const xpBar = document.getElementById('buddy-xp-bar');
+        if (xpBar) xpBar.style.width = `${info.pct}%`;
+
+        document.querySelectorAll('#buddy-selector [data-buddy]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.buddy === ci.buddy);
+        });
+
+        const questsHtml = (ci.quests || []).map(q => `
+          <button type="button" data-quest-id="${q.id}" class="quest-card ${q.done ? 'is-done' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true">${q.done ? '✅' : q.icon}</span>
+              <span class="text-xs font-medium leading-snug ${q.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(q.text)}</span>
+            </div>
+            <span class="text-xs font-mono font-semibold shrink-0" style="color: ${q.done ? 'var(--success)' : 'var(--primary)'};">${q.done ? 'Done' : `+${q.xp}✨`}</span>
+          </button>
+        `).join('');
+
+        const sideList = document.getElementById('mini-quests-list');
+        if (sideList) sideList.innerHTML = questsHtml;
+        const modalList = document.getElementById('modal-quests-list');
+        if (modalList) modalList.innerHTML = questsHtml;
+
+        const mBuddy = document.getElementById('quests-modal-buddy-wrap');
+        if (mBuddy) {
+          mBuddy.innerHTML = `
+            <div class="flex items-center gap-3">
+              <button type="button" data-modal-boop="1" class="buddy-stage" title="Tap to cheer up your buddy!">
+                <span>${info.cur.emoji}</span>
+              </button>
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-semibold truncate">${info.cur.title} · Lv.${info.level}</span>
+                  <span class="font-mono text-[var(--muted-foreground)] shrink-0">${info.xp} XP</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--border) 75%, transparent);">
+                  <div class="h-full rounded-full" style="width: ${info.pct}%; background: linear-gradient(90deg, var(--chart-2), var(--primary));"></div>
+                </div>
+                <p id="modal-buddy-speech" class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml((document.getElementById('buddy-speech') && document.getElementById('buddy-speech').textContent) || 'Tap me anytime for a gentle cheer!')}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-1 pt-1">
+              <span class="text-xs text-[var(--muted-foreground)]">Choose Buddy:</span>
+              <div class="flex items-center gap-1">
+                ${Object.entries(BUDDY_SPECIES).map(([key, sp]) => `
+                  <button type="button" data-buddy="${key}" class="emoji-chip ${ci.buddy === key ? 'is-active' : ''}" title="${sp.name}">${sp.stages[0].emoji}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function completeMiniQuest(qId, originEl = null) {
+        const ci = getCheckIn();
+        const q = (ci.quests || []).find(item => item.id === qId);
+        if (!q || q.done) return;
+        q.done = true;
+        saveState();
+        playChime('check');
+        launchCelebration(originEl, 22);
+        awardXP(q.xp || 15, originEl, `+${q.xp || 15} ✨`);
+        unlockBadge('quest_crusher', originEl);
+        renderCheckInBar();
+        renderBuddyAndQuests();
+        if (ci.quests.every(item => item.done)) {
+          showToast('⚡ All 3 Mini Quests cleared! Tap ↻ Shuffle anytime for fresh boosts.');
+        }
+      }
+
+      // ---- Offline Web Audio Ambient Focus Soundscapes ----
+      let activeSoundscape = 'off';
+      let soundCtx = null;
+      let soundMasterGain = null;
+      let soundNodes = [];
+
+      function stopSoundscape() {
+        try {
+          if (soundMasterGain && soundCtx) {
+            soundMasterGain.gain.cancelScheduledValues(soundCtx.currentTime);
+            soundMasterGain.gain.linearRampToValueAtTime(0.0001, soundCtx.currentTime + 0.25);
+          }
+          const oldNodes = soundNodes.slice();
+          soundNodes = [];
+          setTimeout(() => {
+            oldNodes.forEach(n => { try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {} });
+          }, 280);
+        } catch (e) {}
+      }
+
+      function syncSoundscapeUI() {
+        const labels = { off: 'Off', brown: '🌊 Brown Noise', rain: '🌧️ Soft Rain', cozy: '🔥 Cozy Hearth', drone: '🎐 Calm Pad' };
+        const st = document.getElementById('soundscape-status-label');
+        if (st) st.textContent = labels[activeSoundscape] || 'Off';
+        document.querySelectorAll('.soundscape-bar .sound-pill').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.sound === activeSoundscape);
+        });
+      }
+
+      function setSoundscape(kind) {
+        const next = ['off', 'brown', 'rain', 'cozy', 'drone'].includes(kind) ? kind : 'off';
+        if (next === activeSoundscape && next !== 'off') {
+          activeSoundscape = 'off';
+          stopSoundscape();
+          syncSoundscapeUI();
+          return;
+        }
+        stopSoundscape();
+        activeSoundscape = next;
+        syncSoundscapeUI();
+        if (next === 'off') return;
+
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) { showToast('Audio soundscapes not supported in this browser.'); return; }
+          if (!soundCtx) soundCtx = new Ctx();
+          if (soundCtx.state === 'suspended') soundCtx.resume();
+
+          const master = soundCtx.createGain();
+          master.gain.setValueAtTime(0.0001, soundCtx.currentTime);
+          master.gain.linearRampToValueAtTime(0.18, soundCtx.currentTime + 0.35);
+          master.connect(soundCtx.destination);
+          soundMasterGain = master;
+
+          const bufLen = soundCtx.sampleRate * 3;
+          const buf = soundCtx.createBuffer(1, bufLen, soundCtx.sampleRate);
+          const data = buf.getChannelData(0);
+
+          if (next === 'brown') {
+            let lastOut = 0;
+            for (let i = 0; i < bufLen; i++) {
+              const white = Math.random() * 2 - 1;
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.2;
+            }
+            const src = soundCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const flt = soundCtx.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.value = 420;
+            src.connect(flt);
+            flt.connect(master);
+            src.start();
+            soundNodes.push(src, flt, master);
+          } else if (next === 'rain') {
+            for (let i = 0; i < bufLen; i++) {
+              data[i] = (Math.random() * 2 - 1) * 0.45;
+            }
+            const src = soundCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const bp = soundCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1150;
+            bp.Q.value = 0.65;
+            src.connect(bp);
+            bp.connect(master);
+            src.start();
+            soundNodes.push(src, bp, master);
+          } else if (next === 'cozy') {
+            let lastOut = 0;
+            for (let i = 0; i < bufLen; i++) {
+              const white = Math.random() * 2 - 1;
+              lastOut = (lastOut + 0.03 * white) / 1.03;
+              const crackle = Math.random() < 0.0018 ? (Math.random() * 1.4 - 0.7) : 0;
+              data[i] = lastOut * 2.4 + crackle;
+            }
+            const src = soundCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const lp = soundCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 900;
+            src.connect(lp);
+            lp.connect(master);
+            src.start();
+            soundNodes.push(src, lp, master);
+          } else if (next === 'drone') {
+            const freqs = [174.61, 261.63, 329.63];
+            freqs.forEach((f, idx) => {
+              const osc = soundCtx.createOscillator();
+              osc.type = 'sine';
+              osc.frequency.value = f;
+              const g = soundCtx.createGain();
+              g.gain.value = idx === 0 ? 0.35 : 0.18;
+              osc.connect(g);
+              g.connect(master);
+              osc.start();
+              soundNodes.push(osc, g);
+            });
+            soundNodes.push(master);
+          }
+          unlockBadge('calm_mind');
+        } catch (e) {
+          activeSoundscape = 'off';
+          syncSoundscapeUI();
+        }
+      }
+
       function checkProgressMilestones(originEl = null) {
         const relevant = state.lowBattery ? state.blocks.filter(b => b.essential) : state.blocks;
         const total = relevant.length;
         if (!total) return;
         const done = relevant.filter(b => b.done).length;
+        if (done >= 1) unlockBadge('first_win', originEl);
         const pct = Math.round((done / total) * 100);
         const ci = getCheckIn();
         if (pct >= 100 && !ci.milestone100) {
           ci.milestone100 = true;
           ci.milestone50 = true;
           saveState();
+          unlockBadge('halfway', originEl);
+          unlockBadge('full_day', originEl);
           launchCelebration(originEl, 42);
           playChime('timer');
           showToast('🎉 100% done for today! You crushed it — time for guilt-free rest!');
         } else if (pct >= 50 && !ci.milestone50) {
           ci.milestone50 = true;
           saveState();
+          unlockBadge('halfway', originEl);
           launchCelebration(originEl, 26);
           showToast('✨ Halfway through today\'s schedule! Keep up the gentle momentum.');
         }
@@ -2605,6 +3291,7 @@
           const w = getTodayWinsCount();
           winsEl.textContent = `${w} ${w === 1 ? 'win' : 'wins'}`;
         }
+        renderBuddyAndQuests();
       }
 
       function isInQuietHours() {
@@ -3709,7 +4396,7 @@
                       style="border-color: ${b.done ? 'var(--success)' : accent}; background-color: ${b.done ? 'var(--success)' : 'transparent'}; color: var(--primary-foreground);">
                       ${b.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
                     </button>
-                    <span class="text-xs sm:text-sm font-semibold truncate ${b.done ? 'line-through' : ''}">${escapeHtml(b.title)}</span>
+                    <span class="text-xs sm:text-sm font-semibold truncate ${b.done ? 'line-through' : ''}">${escapeHtml(blockDisplayTitle(b))}</span>
                   </div>
                   <div class="flex items-center gap-1 shrink-0 text-[var(--muted-foreground)]">
                     ${b.alerts ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Alert enabled"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>' : ''}
@@ -4149,7 +4836,7 @@
                   <span>${cat.label}</span>
                   ${block.essential ? '<span class="px-1.5 py-0.5 rounded text-xs font-medium" style="background-color: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);">Essential</span>' : ''}
                 </div>
-                <h2 class="text-base font-semibold mt-1 leading-snug ${block.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(block.title)}</h2>
+                <h2 class="text-base font-semibold mt-1 leading-snug ${block.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${escapeHtml(blockDisplayTitle(block))}</h2>
                 <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${formatTime(block.startMin)} – ${formatTime(block.startMin + block.duration)} (${formatDuration(block.duration)})</div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -4163,8 +4850,9 @@
               <button type="button" data-insp-action="toggle" data-insp-block="${block.id}"
                 class="flex-1 rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer ${block.done ? 'btn-outline' : ''}"
                 style="${block.done ? '' : 'background-color: var(--success); color: var(--primary-foreground);'}">${block.done ? 'Undo Done' : 'Mark Done'}</button>
-              <button type="button" data-insp-action="focus" data-insp-block="${block.id}" class="btn-primary rounded-xl py-2 px-3 text-xs font-semibold cursor-pointer">🎯 Focus</button>
-              <button type="button" data-insp-action="timer" data-insp-block="${block.id}" class="btn-outline rounded-xl py-2 px-2.5 text-xs font-medium cursor-pointer">${block.duration}m Timer</button>
+              <button type="button" data-insp-action="focus" data-insp-block="${block.id}" class="btn-primary rounded-xl py-2 px-2.5 text-xs font-semibold cursor-pointer">🎯 Focus</button>
+              <button type="button" data-insp-action="quick2m" data-insp-block="${block.id}" title="2-Minute Rule: Just start for 2 mins!" class="btn-outline rounded-xl py-2 px-2.5 text-xs font-semibold cursor-pointer" style="border-color: color-mix(in srgb, var(--chart-2) 50%, var(--border)); color: var(--chart-2);">🚀 2m</button>
+              <button type="button" data-insp-action="timer" data-insp-block="${block.id}" class="btn-outline rounded-xl py-2 px-2.5 text-xs font-medium cursor-pointer">${block.duration}m</button>
             </div>
 
             <div class="flex items-center justify-between gap-1.5 text-xs">
@@ -4380,6 +5068,7 @@
           b.steps.forEach(s => s.done = true);
           playChime('check');
           launchCelebration(originEl, 22);
+          awardXP(20, originEl, '+20 ✨');
         }
         saveState();
         renderAll();
@@ -4418,7 +5107,7 @@
           pill.style.backgroundColor = `color-mix(in srgb, var(${cat.colorVar}) 18%, transparent)`;
           pill.style.color = `var(${cat.colorVar})`;
         }
-        document.getElementById('focus-task-title').textContent = block.title;
+        document.getElementById('focus-task-title').textContent = blockDisplayTitle(block);
         document.getElementById('focus-task-time').textContent = `${formatTime(block.startMin)} – ${formatTime(block.startMin + block.duration)} (${formatDuration(block.duration)})`;
         const doneBtn = document.getElementById('focus-mark-done');
         if (doneBtn) {
@@ -4446,6 +5135,7 @@
             stepsWrap.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] text-center py-1">Just focus on this one thing — even 2 minutes counts!</div>`;
           }
         }
+        syncSoundscapeUI();
         renderTimer();
       }
 
@@ -4463,6 +5153,7 @@
           setTimer(Math.min(30, Math.max(5, block.duration || 15)), false);
         }
         document.getElementById('focus-mode-modal').classList.remove('hidden');
+        unlockBadge('focus_starter');
         renderFocusMode();
       }
 
@@ -4536,6 +5227,7 @@
             focusBtn.classList.remove('hidden');
             playChime('check');
             launchCelebration(slot, 18);
+            unlockBadge('beat_freeze', slot);
           }
         }
         tick();
@@ -4566,6 +5258,7 @@
 
       function startBreathing() {
         if (breathInterval) { stopBreathing(); return; }
+        unlockBadge('calm_mind');
         breathStepIdx = 0;
         breathSecLeft = 4;
         const sb = document.getElementById('btn-breath-start');
@@ -4602,19 +5295,45 @@
         if (head) head.textContent = openBreathe ? '🌬️ Calm Reset' : 'Task Timer';
       }
 
-      // ---- Interactive Daily Wins Summary Modal ----
+      // ---- Interactive Daily Wins, Buddy & Cozy Badges Modal ----
       function openWinsModal() {
         const ci = getCheckIn();
+        const buddyInfo = getBuddyLevelInfo();
         const doneTasks = (state.blocks || []).filter(b => b.done).length;
         const totalTasks = (state.blocks || []).length;
         const doneSteps = (state.blocks || []).reduce((acc, b) => acc + (b.steps || []).filter(s => s.done).length, 0);
         const doneDumps = (state.dumps || []).filter(d => d.done).length;
+        const doneQuests = (ci.quests || []).filter(q => q.done).length;
         const water = Number(ci.water) || 0;
         const wins = getTodayWinsCount();
         const vibe = VIBE_INFO[ci.mood];
+        const unlockedSet = new Set(ci.badges || []);
+        const badgesHtml = COZY_BADGES.map(b => {
+          const isOn = unlockedSet.has(b.id);
+          return `
+            <div class="badge-tile ${isOn ? 'is-unlocked' : 'is-locked'}" title="${escapeHtml(b.desc)}">
+              <div style="font-size: 1.35rem; line-height: 1.2;">${b.icon}</div>
+              <div class="font-semibold truncate mt-0.5" style="font-size: 0.7rem;">${escapeHtml(b.name)}</div>
+              <div class="text-[var(--muted-foreground)] truncate" style="font-size: 0.64rem;">${isOn ? 'Unlocked' : escapeHtml(b.desc)}</div>
+            </div>
+          `;
+        }).join('');
         const body = document.getElementById('wins-modal-body');
         if (body) {
           body.innerHTML = `
+            <div class="surface-subtle rounded-xl p-3 flex items-center gap-3">
+              <div class="buddy-stage" style="width: 52px; height: 52px; font-size: 1.75rem;">${buddyInfo.cur.emoji}</div>
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold truncate">${buddyInfo.cur.title} · Lv.${buddyInfo.level}</span>
+                  <span class="font-mono text-[var(--muted-foreground)] shrink-0">${buddyInfo.xp} XP</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: color-mix(in srgb, var(--border) 75%, transparent);">
+                  <div class="h-full rounded-full" style="width: ${buddyInfo.pct}%; background: linear-gradient(90deg, var(--chart-2), var(--primary));"></div>
+                </div>
+                <div class="text-[var(--muted-foreground)]">${buddyInfo.next ? `${buddyInfo.next.minXp - buddyInfo.xp} XP until ${buddyInfo.next.emoji} ${buddyInfo.next.title}` : 'Max evolution reached — shining bright!'}</div>
+              </div>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="surface-subtle rounded-xl p-3 text-center">
                 <div class="text-base font-mono font-semibold" style="color: var(--primary); font-size: 1.35rem;">⭐ ${wins}</div>
@@ -4627,10 +5346,18 @@
             </div>
             <div class="surface-subtle rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between"><span>Tasks finished</span><span class="font-mono font-semibold">${doneTasks}/${totalTasks}</span></div>
+              <div class="flex items-center justify-between"><span>Mini Quests cleared</span><span class="font-mono font-semibold">⚡ ${doneQuests}/${(ci.quests || []).length}</span></div>
               <div class="flex items-center justify-between"><span>Tiny micro-steps checked</span><span class="font-mono font-semibold">${doneSteps}</span></div>
               <div class="flex items-center justify-between"><span>Water glasses logged</span><span class="font-mono font-semibold">💧 ${water}/8</span></div>
               <div class="flex items-center justify-between"><span>Brain Dump items cleared</span><span class="font-mono font-semibold">${doneDumps}</span></div>
               <div class="flex items-center justify-between"><span>Today's vibe</span><span class="font-semibold">${vibe ? `${vibe.icon} ${vibe.label}` : 'Not set yet'}</span></div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">🏆 Cozy Badges</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${unlockedSet.size}/${COZY_BADGES.length}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">${badgesHtml}</div>
             </div>
             <p class="text-[var(--muted-foreground)]">${vibe ? vibe.msg : 'Every tiny checkmark counts — showing up is already a win!'}</p>
           `;
@@ -4669,10 +5396,19 @@
         });
       }
 
+      function syncBlockEmojiPicker(val) {
+        const inp = document.getElementById('f-emoji');
+        if (inp) inp.value = val || '';
+        document.querySelectorAll('#f-emoji-picker [data-femoji]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.femoji === (val || ''));
+        });
+      }
+
       function openBlockModal(block = null, presetStart = null, presetTitle = '') {
         document.getElementById('modal-heading').textContent = block ? 'Edit Scheduled Task' : 'Add Scheduled Task';
         document.getElementById('f-id').value = block ? block.id : '';
         document.getElementById('f-title').value = block ? block.title : presetTitle;
+        syncBlockEmojiPicker(block && block.emoji ? block.emoji : '');
         const fallback = Math.max(DAY_START_MIN, Math.min(DAY_END_MIN - 30, Math.round(nowMinutes() / 15) * 15));
         document.getElementById('f-start').value = String(block ? block.startMin : (presetStart !== null ? presetStart : fallback));
         document.getElementById('f-duration').value = String(block ? block.duration : 30);
@@ -5075,6 +5811,7 @@
         if (!block) return;
         if (action === 'toggle') toggleBlockDone(id, btn);
         else if (action === 'focus') openFocusMode(id);
+        else if (action === 'quick2m') { openFocusMode(id, 2); showToast('🚀 2-Minute Rule! Just start — you can stop after 2 mins.'); }
         else if (action === 'edit') openBlockModal(block);
         else if (action === 'nudge') nudgeBlock(id, parseInt(btn.dataset.delta, 10));
         else if (action === 'timer') { setTimer(block.duration, true); showToast(`Started ${block.duration}m timer for ${block.title}.`); }
@@ -5101,7 +5838,10 @@
           if (!step) return;
           const wasDone = b.done;
           step.done = e.target.checked;
-          if (step.done) playChime('check');
+          if (step.done) {
+            playChime('check');
+            awardXP(5, e.target, '+5 ✨');
+          }
           if (b.steps.length > 0) b.done = b.steps.every(s => s.done);
           if (!wasDone && b.done) launchCelebration(e.target, 20);
           saveState();
@@ -5352,6 +6092,10 @@
       const focusModal = document.getElementById('focus-mode-modal');
       document.getElementById('focus-close').addEventListener('click', () => focusModal.classList.add('hidden'));
       document.getElementById('focus-timer-toggle').addEventListener('click', () => { if (timer.running) stopTimer(); else startTimer(); });
+      document.getElementById('focus-timer-2m').addEventListener('click', () => {
+        setTimer(2, true);
+        showToast('🚀 2-Minute Rule started! Just begin — zero pressure.');
+      });
       document.getElementById('focus-timer-plus5').addEventListener('click', () => { timer.total += 300; timer.remaining += 300; renderTimer(); });
       document.getElementById('focus-timer-reset').addEventListener('click', () => { stopTimer(); timer.remaining = timer.total; renderTimer(); });
       document.getElementById('focus-steps-wrap').addEventListener('change', e => {
@@ -5362,7 +6106,10 @@
         if (!step) return;
         const wasDone = b.done;
         step.done = e.target.checked;
-        if (step.done) playChime('check');
+        if (step.done) {
+          playChime('check');
+          awardXP(5, e.target, '+5 ✨');
+        }
         if (b.steps.length > 0) b.done = b.steps.every(s => s.done);
         if (!wasDone && b.done) launchCelebration(e.target, 24);
         saveState();
@@ -5415,7 +6162,7 @@
         }
       });
 
-      // ---- Interactive Daily Check-In (Vibe, Water, Wins) ----
+      // ---- Interactive Daily Check-In (Vibe, Water, Buddy, Wins) ----
       const vibePickerEl = document.getElementById('vibe-picker');
       if (vibePickerEl) {
         vibePickerEl.addEventListener('click', e => {
@@ -5452,12 +6199,14 @@
           saveState();
           renderCheckInBar();
           playMicroSound('water');
+          awardXP(5, btnWaterAdd, '+5 💧');
           btnWaterAdd.classList.remove('pop-bounce');
           void btnWaterAdd.offsetWidth;
           btnWaterAdd.classList.add('pop-bounce');
           if (ci.water === 8) {
             launchCelebration(btnWaterAdd, 28);
             playChime('check');
+            unlockBadge('hydration', btnWaterAdd);
             showToast('💧 8/8 water glasses! Hydration goal crushed!');
           } else if (ci.water === 4) {
             showToast('💧 Halfway to 8 glasses of water — nice!');
@@ -5490,6 +6239,81 @@
       document.getElementById('btn-breathe-toggle').addEventListener('click', () => toggleBreatheMode());
       document.getElementById('btn-breath-start').addEventListener('click', startBreathing);
       document.getElementById('btn-breath-exit').addEventListener('click', () => toggleBreatheMode(false));
+
+      // ---- Ambient Focus Soundscape Listeners ----
+      document.querySelectorAll('.soundscape-bar').forEach(bar => {
+        bar.addEventListener('click', e => {
+          const btn = e.target.closest('[data-sound]');
+          if (!btn) return;
+          setSoundscape(btn.dataset.sound);
+        });
+      });
+
+      // ---- Interactive Buddy & Mini Quests Listeners ----
+      const questsModal = document.getElementById('quests-modal');
+      const closeQuestsModal = () => questsModal && questsModal.classList.add('hidden');
+      const openQuestsModal = () => {
+        renderBuddyAndQuests();
+        if (questsModal) questsModal.classList.remove('hidden');
+      };
+      document.getElementById('btn-mini-quests').addEventListener('click', openQuestsModal);
+      document.getElementById('btn-buddy-pill').addEventListener('click', openQuestsModal);
+      document.getElementById('quests-modal-close').addEventListener('click', closeQuestsModal);
+      document.getElementById('quests-modal-done').addEventListener('click', closeQuestsModal);
+      questsModal.addEventListener('click', e => { if (e.target.id === 'quests-modal') closeQuestsModal(); });
+
+      const buddyBoopBtn = document.getElementById('btn-buddy-boop');
+      if (buddyBoopBtn) buddyBoopBtn.addEventListener('click', () => boopBuddy(buddyBoopBtn));
+
+      function selectBuddySpecies(key) {
+        if (!BUDDY_SPECIES[key]) return;
+        getCheckIn().buddy = key;
+        saveState();
+        renderBuddyAndQuests();
+        boopBuddy();
+        showToast(`Say hi to ${BUDDY_SPECIES[key].name}!`);
+      }
+
+      const buddySelEl = document.getElementById('buddy-selector');
+      if (buddySelEl) {
+        buddySelEl.addEventListener('click', e => {
+          const btn = e.target.closest('[data-buddy]');
+          if (btn) selectBuddySpecies(btn.dataset.buddy);
+        });
+      }
+
+      const questsModalBuddyWrap = document.getElementById('quests-modal-buddy-wrap');
+      if (questsModalBuddyWrap) {
+        questsModalBuddyWrap.addEventListener('click', e => {
+          const boop = e.target.closest('[data-modal-boop]');
+          if (boop) { boopBuddy(boop); return; }
+          const sp = e.target.closest('[data-buddy]');
+          if (sp) selectBuddySpecies(sp.dataset.buddy);
+        });
+      }
+
+      function shuffleMiniQuests() {
+        const ci = getCheckIn();
+        const oldIds = (ci.quests || []).map(q => q.id);
+        ci.quests = pickRandomQuests(3, oldIds);
+        ci.questDay = todayKey();
+        saveState();
+        renderBuddyAndQuests();
+        playMicroSound('tick');
+        showToast('⚡ Shuffled 3 fresh 2-minute quests!');
+      }
+      document.getElementById('btn-shuffle-quests').addEventListener('click', shuffleMiniQuests);
+      document.getElementById('btn-modal-shuffle-quests').addEventListener('click', shuffleMiniQuests);
+
+      ['mini-quests-list', 'modal-quests-list'].forEach(listId => {
+        const listEl = document.getElementById(listId);
+        if (!listEl) return;
+        listEl.addEventListener('click', e => {
+          const card = e.target.closest('[data-quest-id]');
+          if (!card) return;
+          completeMiniQuest(card.dataset.questId, card);
+        });
+      });
 
       document.getElementById('btn-alerts-header').addEventListener('click', () => {
         if (window.innerWidth < 1024) { mobileTab = 'alerts'; renderMobileNavigation(); }
@@ -5539,11 +6363,20 @@
         renderAll();
         showToast('Task removed.');
       });
+      const fEmojiPicker = document.getElementById('f-emoji-picker');
+      if (fEmojiPicker) {
+        fEmojiPicker.addEventListener('click', e => {
+          const btn = e.target.closest('[data-femoji]');
+          if (!btn) return;
+          syncBlockEmojiPicker(btn.dataset.femoji || '');
+        });
+      }
       document.getElementById('block-form').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('f-id').value;
         const title = document.getElementById('f-title').value.trim();
         if (!title) return;
+        const emoji = (document.getElementById('f-emoji') && document.getElementById('f-emoji').value) || '';
         const startMin = parseInt(document.getElementById('f-start').value, 10);
         const duration = parseInt(document.getElementById('f-duration').value, 10);
         const category = document.getElementById('f-category').value;
@@ -5553,13 +6386,14 @@
         if (id) {
           const b = state.blocks.find(x => x.id === id);
           if (b) {
-            b.title = title; b.startMin = startMin; b.duration = duration; b.category = category; b.alerts = alerts; b.essential = essential;
+            b.title = title; b.emoji = emoji; b.startMin = startMin; b.duration = duration; b.category = category; b.alerts = alerts; b.essential = essential;
             const oldDone = new Map(b.steps.map(s => [s.text, s.done]));
             b.steps = rawSteps.map(t => mkStep(t, !!oldDone.get(t)));
           }
           showToast('Task updated.');
         } else {
           const nb = mkBlock(startMin, duration, title, category, essential, rawSteps, alerts);
+          if (emoji) nb.emoji = emoji;
           state.blocks.push(nb);
           state.selectedBlockId = nb.id;
           showToast(`Scheduled at ${formatTime(startMin)}.`);
@@ -6538,6 +7372,7 @@
           closeQuickTheme();
           closePicker();
           closeWins();
+          closeQuestsModal();
           if (focusModal) focusModal.classList.add('hidden');
           document.getElementById('presets-modal').classList.add('hidden');
         }
